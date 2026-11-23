@@ -1,0 +1,1358 @@
+/* ============================================================
+   JTA capa de marca
+   Se carga después de global-styles.css y sobrescribe el tema
+   genérico de iSeller. Paleta y tipografías salen del brandboard.
+   ============================================================ */
+
+@font-face {
+    font-family: 'Klyra';
+    src: url('../brand/fonts/klyra.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../brand/fonts/Poppins-Medium.otf') format('opentype');
+    font-weight: 400 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins';
+    src: url('../brand/fonts/Poppins-Bold.ttf') format('truetype');
+    font-weight: 600 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --jta-red: #A30A12;
+    --jta-red-deep: #7B070D;
+    --jta-gold: #C79838;
+    --jta-gold-deep: #A5832A;
+    --jta-gold-soft: #E4C57F;
+    --jta-cream: #FAF6ED;
+    --jta-cream-deep: #F2EADB;
+    --jta-ink: #241A15;
+    --jta-ink-soft: #6A5A4C;
+    --jta-line: #E7DFD2;
+
+    /* Tokens de iSeller remapeados a la marca */
+    --primary-color: var(--jta-red);
+    --primary-dark: var(--jta-red-deep);
+    --bg-color: #FFFFFF;
+    --bg-secondary: var(--jta-cream);
+    --text-primary: var(--jta-ink);
+    --text-secondary: var(--jta-ink-soft);
+    --disabled-color: #C9BFB0;
+    --border-color: var(--jta-line);
+    --success-color: #3C6E52;
+    --danger-color: var(--jta-red);
+    --warning-color: var(--jta-gold-deep);
+    --info-color: #4A5C6A;
+
+    /* Sombras difusas multicapa (Apple HIG / Awwwards craft) */
+    --shadow-sm: 0 1px 3px rgba(36, 26, 21, .04), 0 1px 2px rgba(36, 26, 21, .06);
+    --shadow-md: 0 6px 20px -4px rgba(36, 26, 21, .08), 0 2px 6px -1px rgba(36, 26, 21, .04);
+    --shadow-lg: 0 16px 36px -8px rgba(36, 26, 21, .12), 0 4px 12px -2px rgba(36, 26, 21, .04);
+    --shadow-glow-red: 0 10px 24px -6px rgba(163, 10, 18, 0.35);
+    --shadow-glow-gold: 0 10px 24px -6px rgba(199, 152, 56, 0.30);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    --font-brand: 'Klyra', Georgia, serif;
+    --font-display: 'Poppins', system-ui, -apple-system, sans-serif;
+    --font-body: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--jta-ink);
+    background-color: var(--jta-cream);
+    font-size: 15.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--jta-ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+.brand-klyra {
+    font-family: var(--font-brand);
+    font-weight: 400;
+}
+
+/* El <body> trae .bg-light de Bootstrap (#f8f9fa): lo llevamos al crema de marca */
+body.bg-light {
+    background-color: var(--jta-cream) !important;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+a {
+    color: var(--jta-red);
+}
+
+a:hover {
+    color: var(--jta-red-deep);
+}
+
+::selection {
+    background: var(--jta-gold-soft);
+    color: var(--jta-ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--jta-red);
+    outline-offset: 2px;
+}
+
+* {
+    scrollbar-color: var(--jta-gold) var(--jta-cream-deep);
+    scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--jta-cream-deep);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--jta-gold);
+    border: 2px solid var(--jta-cream-deep);
+    border-radius: 999px;
+}
+
+.text-primary {
+    color: var(--jta-red) !important;
+}
+
+.text-success {
+    color: #3C6E52 !important;
+}
+
+.bg-success {
+    background-color: #3C6E52 !important;
+}
+
+.border-success {
+    border-color: #3C6E52 !important;
+}
+
+/* ---------- Cabecera ---------- */
+
+.navbar-custom {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    display: block;
+    padding: 0;
+    background: rgba(250, 246, 237, 0.85);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid rgba(231, 223, 210, 0.7);
+    box-shadow: 0 4px 20px -2px rgba(36, 26, 21, .04);
+}
+
+.jta-header {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.navbar-brand {
+    margin: 0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+}
+
+.navbar-brand .brand-logo {
+    width: auto;
+    height: 52px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.navbar-brand:focus-visible {
+    outline: 2px solid var(--jta-red);
+    outline-offset: 4px;
+}
+
+.jta-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.jta-nav-link {
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: .92rem;
+    font-weight: 500;
+    color: var(--jta-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all .2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.jta-nav-link:hover {
+    color: var(--jta-red);
+    background: rgba(163, 10, 18, 0.06);
+    text-decoration: none;
+}
+
+.jta-nav-link.is-active {
+    background: var(--jta-red);
+    color: #FFFFFF !important;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(163, 10, 18, 0.25);
+}
+
+.jta-nav-ship {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: 8px;
+    padding-left: 18px;
+    border-left: 1px solid var(--jta-line);
+    font-family: var(--font-body);
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--jta-ink-soft);
+    white-space: nowrap;
+}
+
+.jta-nav-ship i {
+    color: var(--jta-gold-deep);
+    font-size: .95rem;
+}
+
+.jta-search {
+    position: relative;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 260px;
+    min-width: 170px;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid var(--jta-line);
+    border-radius: 999px;
+    background: #fff;
+}
+
+.jta-search > i {
+    color: var(--jta-ink-soft);
+    font-size: .95rem;
+}
+
+.jta-search .header-search-input {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    font-size: .9rem;
+}
+
+.jta-search:focus-within {
+    border-color: var(--jta-gold);
+    box-shadow: 0 0 0 3px rgba(199, 152, 56, .16);
+}
+
+.header-actions {
+    flex-shrink: 0;
+}
+
+.header-actions .btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--jta-ink);
+}
+
+.header-actions .btn-icon:hover {
+    color: var(--jta-red);
+    background: transparent;
+}
+
+.header-actions .btn-cart {
+    border: 0;
+    background: transparent;
+    color: var(--jta-ink);
+}
+
+.header-actions .btn-cart:hover {
+    background: transparent;
+    color: var(--jta-red);
+}
+
+#cart-count {
+    background: var(--jta-red) !important;
+    font-size: .62rem;
+    padding: .3em .5em;
+    top: -2px !important;
+    left: auto !important;
+    right: -6px;
+    transform: none !important;
+}
+
+/* En pantallas angostas quedan solo buscar, cuenta y carrito */
+@media (max-width: 991px) {
+
+    .btn-favorito-nav,
+    #notif-dropdown,
+    .header-actions > .btn-icon[data-bs-target="#modalUbicacion"] {
+        display: none !important;
+    }
+}
+
+.login-main {
+    padding-top: 32px !important;
+}
+
+.pf-hero {
+    padding-top: 24px !important;
+}
+/* ---------- Encabezados de sección ---------- */
+
+.tiendas-section-header h2,
+#productos h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+    font-weight: 700;
+    color: var(--jta-ink);
+}
+
+.tiendas-section-header p,
+#productos p {
+    color: var(--jta-ink-soft);
+}
+
+.tiendas-section-header p .text-primary {
+    color: var(--jta-red) !important;
+}
+
+/* Filete dorado bajo el título de sección */
+.tiendas-section-header h2::after {
+    content: '';
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin-top: .5rem;
+    background: var(--jta-gold);
+}
+
+/* ---------- Tarjetas de producto ---------- */
+
+.product-card {
+    background: #FFFFFF;
+    border: 1px solid var(--jta-line);
+    border-radius: 14px;
+    box-shadow: none;
+    overflow: hidden;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.product-card:hover {
+    border-color: var(--jta-gold);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+.product-img-wrapper {
+    background: var(--jta-cream);
+}
+
+.product-card:hover .product-img {
+    transform: scale(1.04);
+}
+
+.product-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    color: var(--jta-ink);
+    font-size: .92rem;
+}
+
+.product-cat {
+    color: var(--jta-ink-soft);
+}
+
+.product-cat i {
+    color: var(--jta-gold-deep);
+}
+
+.price-main .price-dolar,
+.price-dolar {
+    color: var(--jta-red);
+    font-family: var(--font-body);
+    font-weight: 700;
+}
+
+.price-sub .price-bs,
+.price-bs {
+    color: var(--jta-ink-soft);
+}
+
+.product-mayor-badge {
+    background: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.badge-stock {
+    background: var(--jta-cream-deep) !important;
+    color: var(--jta-ink) !important;
+}
+
+.stock-text {
+    color: var(--jta-ink-soft);
+}
+
+/* ---------- Botones y controles ---------- */
+
+.btn-primary {
+    background: var(--jta-red);
+    border-color: var(--jta-red);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-weight: 700;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--jta-red-deep);
+    border-color: var(--jta-red-deep);
+}
+
+.not-found-actions .btn-primary {
+    background: var(--jta-red) !important;
+    box-shadow: var(--shadow-md);
+}
+
+.not-found-actions .btn-primary:hover {
+    background: var(--jta-red-deep) !important;
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-success {
+    background: var(--jta-gold) !important;
+    border-color: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+    font-weight: 700;
+}
+
+.btn-success:hover {
+    background: var(--jta-gold-soft) !important;
+    border-color: var(--jta-gold-soft) !important;
+}
+
+.btn-add,
+.modal-btn-add {
+    background: var(--jta-red);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+}
+
+.btn-add:hover,
+.modal-btn-add:hover {
+    background: var(--jta-red-deep);
+    color: #fff;
+}
+
+/* Respuesta al presionar: el botón confirma que escuchó */
+.btn-primary:active,
+.btn-add:active,
+.modal-btn-add:active,
+.btn-success:active,
+.btn-qty:active {
+    transform: scale(.97);
+}
+
+.btn-primary,
+.btn-add,
+.modal-btn-add {
+    transition: background-color 160ms ease-out, transform 160ms ease-out;
+}
+
+.btn-qty {
+    background: var(--jta-cream);
+    border: 1px solid var(--jta-line);
+    color: var(--jta-ink);
+    border-radius: 6px;
+}
+
+.btn-qty:hover {
+    background: var(--jta-cream-deep);
+    border-color: var(--jta-gold);
+}
+
+.btn-disabled {
+    background: var(--disabled-color);
+    border: none;
+    color: #fff;
+}
+
+.btn-outline-secondary,
+.btn-outline-dark {
+    border-radius: 8px;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid var(--jta-line);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    color: var(--jta-ink);
+    background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--jta-gold);
+    box-shadow: 0 0 0 3px rgba(199, 152, 56, .18);
+}
+
+/* ---------- Modales ---------- */
+
+.modal-content {
+    border-radius: 16px;
+    border: 1px solid var(--jta-line);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--jta-line);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--jta-line);
+}
+
+#modalCarrito .modal-content {
+    border-radius: 16px;
+}
+
+#modalCarrito .modal-header {
+    background: var(--jta-cream) !important;
+}
+
+#modalCarrito .modal-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--jta-ink);
+}
+
+.modal-product-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+}
+
+.modal-product-price-main,
+.modal-product-price-secondary {
+    color: var(--jta-red);
+}
+
+.modal-section-title {
+    font-family: var(--font-body);
+    font-weight: 700;
+    color: var(--jta-ink);
+}
+
+.modal-benefits-list li::before {
+    color: var(--jta-gold-deep);
+}
+
+/* ---------- Reseñas ---------- */
+
+.rep-reviews-wrap {
+    border-top: 1px solid var(--jta-line);
+}
+
+.rep-reviews-head h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+}
+
+.rep-review {
+    background: #fff;
+    border: 1px solid var(--jta-line);
+    border-radius: 12px;
+}
+
+.rep-review-head .up {
+    color: #3C6E52;
+}
+
+.rep-review-head .down {
+    color: var(--jta-red);
+}
+
+/* ---------- CTA y pie ---------- */
+.minimal-footer {
+    background: var(--jta-cream-deep) !important;
+    border-top: 1px solid var(--jta-line);
+    color: var(--jta-ink-soft) !important;
+}
+
+.minimal-footer .minimal-footer-text {
+    color: var(--jta-ink-soft) !important;
+}
+
+.chat-floating-button {
+    color: #fff !important;
+}
+
+.minimal-footer strong {
+    color: var(--jta-ink);
+}
+
+.minimal-footer-love i {
+    color: var(--jta-red);
+}
+
+/* ---------- Acceso: login, registro, recuperar ---------- */
+
+.login-brand h1 {
+    font-family: var(--font-display);
+    font-weight: 400 !important;
+    color: var(--jta-ink) !important;
+}
+
+.login-brand h1 span {
+    color: var(--jta-red) !important;
+}
+
+.login-main,
+.login-wrap {
+    background-color: var(--jta-cream);
+}
+
+.login-card {
+    border-radius: 14px;
+    border: 1px solid var(--jta-line) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+/* ---------- Mensajes ---------- */
+
+.alert {
+    border-radius: 10px;
+    border-width: 1px;
+}
+
+/* ---------- Movimiento: un solo gesto ---------- */
+
+@keyframes jta-rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- Héroe de portada ---------- */
+
+.jta-hero,
+.mkt-hero {
+    position: relative;
+    aspect-ratio: 8 / 3;
+    background-color: var(--jta-cream);
+    background-image: url('../img/hero-modelo.webp');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: left top;
+}
+
+/* La foto ya trae la retícula: se apagan los patrones decorativos */
+.jta-hero::before,
+.jta-hero::after {
+    display: none;
+}
+
+.jta-hero::before,
+.jta-hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 190px;
+    background-image: url('../img/brand/pattern-jta.svg');
+    background-size: 120px 120px;
+    opacity: .3;
+    pointer-events: none;
+}
+
+.jta-hero::before {
+    left: 0;
+    -webkit-mask-image: linear-gradient(to right, #000, transparent);
+    mask-image: linear-gradient(to right, #000, transparent);
+}
+
+.jta-hero::after {
+    right: 0;
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+    mask-image: linear-gradient(to left, #000, transparent);
+}
+
+.jta-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: center;
+    gap: 24px;
+    padding: 44px 48px;
+}
+
+.jta-hero-copy {
+    padding-bottom: 0;
+}
+
+.jta-hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .28em;
+    color: var(--jta-gold-deep);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+}
+
+.jta-hero-eyebrow span {
+    width: 62px;
+    height: 1px;
+    background: var(--jta-gold);
+}
+
+.jta-hero-title {
+    font-family: var(--font-body);
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -.02em;
+    color: #2B2B2B;
+    margin: 0 0 16px;
+}
+
+.jta-hero-title span {
+    display: block;
+    color: var(--jta-red);
+}
+
+.jta-hero-sub {
+    font-size: clamp(1rem, 1.6vw, 1.22rem);
+    color: var(--jta-ink-soft);
+    margin-bottom: 28px;
+}
+
+.jta-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.jta-hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: var(--jta-red);
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+    box-shadow: var(--shadow-glow-red);
+    transition: transform .2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .2s cubic-bezier(0.16, 1, 0.3, 1), background-color .2s ease;
+}
+
+.jta-hero-cta:hover {
+    background: var(--jta-red-deep);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -6px rgba(123, 7, 13, 0.55);
+}
+
+.jta-hero-cta:active {
+    transform: scale(.97);
+}
+
+.jta-hero-rep {
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--jta-ink-soft);
+}
+
+.jta-hero-rep i {
+    color: var(--jta-gold-deep);
+}
+
+.jta-hero-media {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    width: 100%;
+    min-height: 280px;
+}
+
+/* Cuelgan del borde del héroe, que queda bajo la cabecera: el cordón no se ve.
+   El alto lo calcula el JS a partir del tamaño real de las etiquetas. */
+.jta-tags {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    margin-top: -44px;
+    touch-action: pan-y;
+}
+
+.jta-tags canvas {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    cursor: default;
+    border: 0;
+    outline: 0;
+    opacity: 0;
+    transition: opacity .45s cubic-bezier(.16, 1, .3, 1);
+}
+
+.jta-tags.is-live canvas {
+    opacity: 1;
+}
+
+.jta-tags canvas:active {
+    cursor: default;
+}
+
+.jta-tags-fallback {
+    position: relative;
+    height: 100%;
+    opacity: 0;
+}
+
+/* Sin JS o con movimiento reducido, las imágenes fijas son la única vista */
+.jta-tags.is-static .jta-tags-fallback {
+    opacity: 1;
+}
+
+.jta-tags-fallback img {
+    position: absolute;
+    top: 0;
+    width: auto;
+    height: 86%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 30px rgba(36, 26, 21, .16));
+}
+
+/* Pegadas al borde derecho: la dorada asoma apenas detrás de la blanca. */
+.jta-tags-fallback img:first-child {
+    right: 0;
+    left: auto;
+    transform: translateX(-20%);
+    z-index: 2;
+}
+
+.jta-tags-fallback img:last-child {
+    right: 0;
+    left: auto;
+    transform: none;
+    z-index: 1;
+}
+
+.jta-tags.is-live .jta-tags-fallback {
+    display: none;
+}
+
+/* ---------- Categorías ---------- */
+
+.jta-cats {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 48px 30px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    position: relative;
+    isolation: isolate;
+}
+
+/* Retícula indígena de la marca, desvanecida detrás de las categorías */
+.jta-cats-pattern {
+    position: absolute;
+    inset: 0;
+    background-image: url('../img/brand/pattern-jta.svg');
+    background-size: 140px 140px;
+    background-position: center;
+    opacity: .45;
+    -webkit-mask-image: radial-gradient(72% 78% at 50% 50%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(72% 78% at 50% 50%, #000 30%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.jta-cat {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 12px;
+    min-height: 84px;
+    background: #fff;
+    border: 1px solid var(--jta-line);
+    border-radius: 14px;
+    color: var(--jta-ink);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: .86rem;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s cubic-bezier(0.16, 1, 0.3, 1), border-color .2s ease, box-shadow .2s ease;
+}
+
+.jta-cat i {
+    font-size: 1.45rem;
+    color: var(--jta-gold-deep);
+}
+
+.jta-cat:hover {
+    border-color: var(--jta-gold);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    color: var(--jta-ink);
+}
+
+.jta-cat:active {
+    transform: scale(0.97);
+}
+
+/* ---------- Encabezado de sección ---------- */
+
+/* La grilla de productos comparte el ancho del héroe y las categorías */
+.products-container {
+    max-width: 1320px !important;
+    margin: 0 auto;
+}
+
+.jta-section-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 30px auto 22px;
+    padding: 0 !important;
+}
+
+.jta-section-head h2 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+    font-weight: 700;
+    color: var(--jta-ink);
+    white-space: nowrap;
+}
+
+.jta-section-head h2 span {
+    color: var(--jta-red);
+}
+
+.jta-section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--jta-gold));
+}
+
+.jta-section-rule:nth-of-type(2) {
+    background: linear-gradient(to left, transparent, var(--jta-gold));
+}
+
+.jta-see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border: 1px solid var(--jta-gold);
+    border-radius: 999px;
+    color: var(--jta-red);
+    font-weight: 700;
+    font-size: .85rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.jta-see-all:hover {
+    background: var(--jta-cream);
+    color: var(--jta-red);
+}
+
+/* ---------- Barra de confianza ---------- */
+
+.jta-trust {
+    background: #fff;
+    border-top: 1px solid var(--jta-line);
+    border-bottom: 1px solid var(--jta-line);
+    margin-top: 34px;
+}
+
+.jta-trust-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 20px 40px;
+}
+
+.jta-trust-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--jta-ink);
+    line-height: 1.3;
+}
+
+.jta-trust-item i {
+    font-size: 1.2rem;
+    color: var(--jta-gold-deep);
+    flex-shrink: 0;
+}
+
+.jta-trust-item + .jta-trust-item {
+    border-left: 1px solid var(--jta-line);
+}
+
+/* ---------- Barra de filtros de la tienda ---------- */
+
+.category-nav-wrapper {
+    background: transparent;
+    border: 0;
+    padding: 0;
+}
+
+.category-nav-inner {
+    max-width: 1320px !important;
+    margin: 0 auto !important;
+    padding: 0 48px 8px !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-select-zone {
+    flex: 0 1 300px !important;
+}
+
+.category-select-zone .form-select {
+    width: 100%;
+}
+
+.category-sort-zone .form-select {
+    min-width: 170px !important;
+    height: 40px !important;
+}
+
+.category-nav-wrapper .form-select,
+.category-nav-wrapper .form-control {
+    height: 40px;
+    border-radius: 999px !important;
+    border: 1px solid var(--jta-line);
+    background-color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--jta-ink);
+}
+
+.category-nav-wrapper label,
+.category-nav-wrapper .text-muted {
+    font-size: .82rem !important;
+}
+
+.category-nav-wrapper .form-select:focus {
+    border-color: var(--jta-gold);
+    box-shadow: 0 0 0 3px rgba(199, 152, 56, .16);
+}
+
+/* ---------- Tarjeta de producto: precio + botón dorado ---------- */
+
+.product-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        "img img"
+        "body body"
+        "price act";
+    align-items: end;
+}
+
+.product-card .product-img-wrapper {
+    grid-area: img;
+    background-color: var(--jta-cream);
+    background-image: none;
+}
+
+.product-card .product-body {
+    grid-area: body;
+    padding: 14px 16px 8px;
+}
+
+.product-card .price-container {
+    grid-area: price;
+    margin: 0 0 16px 16px;
+    text-align: left;
+}
+
+.product-card .card-actions {
+    grid-area: act;
+    padding: 0 16px 16px 0;
+    justify-content: flex-end;
+}
+
+/* En la grilla la cantidad se ajusta desde la ficha del producto */
+.product-card .quantity-control {
+    display: none;
+}
+
+.card-actions .btn-add {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--jta-gold);
+    color: #2A1D0B;
+    transition: transform .15s cubic-bezier(0.16, 1, 0.3, 1), background-color .15s ease, box-shadow .15s ease;
+}
+
+.card-actions .btn-add:hover {
+    background: var(--jta-gold-soft);
+    box-shadow: 0 4px 12px rgba(199, 152, 56, 0.35);
+}
+
+.card-actions .btn-add:active {
+    transform: scale(0.92);
+}
+
+.card-actions .btn-add i {
+    font-size: 1.1rem;
+}
+
+.card-actions .btn-add.btn-disabled {
+    background: var(--disabled-color) !important;
+    color: #fff;
+}
+/* ---------- Móvil ---------- */
+
+/* En pantalla táctil el hover se queda pegado después del tap */
+@media (hover: none) {
+
+    .product-card:hover,
+    .home-cats .home-cat-card:hover,
+    .tienda-chip:hover {
+        transform: none;
+        box-shadow: none;
+        border-color: var(--jta-line);
+    }
+}
+
+@media (max-width: 1279px) {
+
+    .jta-nav-link {
+        display: none;
+    }
+
+    .jta-nav-ship {
+        margin-left: 0;
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .jta-nav {
+        display: none;
+    }
+}
+
+@media (max-width: 1199px) {
+
+    .jta-cats {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 991px) {
+
+    .jta-header {
+        padding: 10px 14px;
+        gap: 12px;
+    }
+
+    .jta-search {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 991px) {
+
+    .jta-hero,
+    .mkt-hero {
+        background-image:
+            linear-gradient(180deg,
+                rgba(250, 246, 237, .97) 0%,
+                rgba(250, 246, 237, .92) 46%,
+                rgba(250, 246, 237, .45) 72%,
+                rgba(250, 246, 237, .1) 100%),
+            url('../img/hero-modelo.webp');
+        background-position: center, 72% center;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .store-cover {
+        min-height: 280px;
+        height: auto;
+    }
+
+    .store-cover-content {
+        padding: 1.5rem 1.25rem;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .store-logo-img,
+    .store-logo-placeholder {
+        width: 76px;
+        height: 76px;
+    }
+
+    .store-title {
+        font-size: 1.7rem;
+    }
+
+    .jta-hero-inner {
+        grid-template-columns: 1fr;
+        padding: 26px 20px 0;
+    }
+
+    .jta-hero-copy {
+        padding-bottom: 8px;
+    }
+
+    .jta-hero-media {
+        justify-content: center;
+    }
+
+    .jta-hero-media img {
+        max-width: 320px;
+    }
+
+    .jta-hero::before,
+    .jta-hero::after {
+        width: 90px;
+        opacity: .14;
+    }
+
+    .jta-cats {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 20px 20px 4px;
+    }
+
+    .jta-section-head {
+        padding: 0 20px;
+        gap: 12px;
+    }
+
+    .jta-section-rule {
+        display: none;
+    }
+
+    .jta-see-all {
+        margin-left: auto;
+    }
+
+    .jta-trust-inner {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px 0;
+        padding: 18px 20px;
+    }
+
+    .jta-trust-item {
+        justify-content: flex-start;
+        padding-left: 8px;
+    }
+
+    .jta-trust-item + .jta-trust-item {
+        border-left: 0;
+    }
+
+    .navbar-brand .brand-logo {
+        height: 40px;
+    }
+}

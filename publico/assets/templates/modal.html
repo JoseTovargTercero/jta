@@ -1,0 +1,87 @@
+
+<!--
+<div class="modal-container" id="modal-container">
+    <div class="details-modal-overlay" id="modal-overlay"></div>
+    <div class="details-modal" id="w-modal">
+
+        <div class="details-modal-content" id="modal">
+
+            <div>
+
+                <section class="mb-3 d-flex justify-content-between">
+                    <input placeholder="Nombre del producto" type='text' class='form-control' id="search" name='search'>
+                    
+                    <button class="m-auto btn details-modal-close text-white" id="modal-close" aria-label="Cerrar modal">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+            </section>
+
+
+
+            <table class="table table-hover" id="section_tabla">
+                <thead class="thead-dark">
+                    <tr>
+                        <th style="width: 10%;">Rest</th>
+                        <th style=" width: 40%">Producto</th>
+                        <th class="pl-0 text-center">Dolares</th>
+                        <th class="pl-0 text-center">Pesos</th>
+                        <th class="pl-0 text-center">Bolivares</th>
+                        <th class="pl-0 text-center">Agregar</th>
+                        <th class="pl-0 text-center"></th>
+                    </tr>
+                </thead>
+                <tbody id="tabla_resultado_codigo_producto">
+                </tbody>
+            </table>
+        </div>
+
+            <div class="modal-footer">
+                Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nemo rem totam reiciendis corrupti sed accusamus! Alias esse laborum amet fugit quidem consectetur porro saepe autem omnis, iusto, explicabo at. Facilis.
+            </div>
+        </div>
+    </div>
+</div> -->
+
+
+<div class="modal-container" id="modal-container">
+    <div class="details-modal-overlay" id="modal-overlay"></div>
+    <div class="details-modal" id="w-modal">
+
+        <div class="details-modal-content" id="modal">
+
+            <div class="modal-body" id="modal-body">
+                <section class="mb-3 d-flex justify-content-between">
+                    <input placeholder="Nombre del producto" type='text' class='form-control' id="search" name='search'>
+                    
+                    <button class="m-auto btn details-modal-close text-white" id="modal-close" aria-label="Cerrar modal">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </section>
+
+                <div id="posTopVendidos" class="d-none"></div>
+
+                <div class="table-scroll">
+                    <table class="table table-striped table-hover" id="section_tabla">
+                        <thead >
+                            <tr>
+                                <th style="width: 48px;"></th>
+                                <th style=" width: 40%">Producto</th>
+                                <th style="width: 10%;">Stock</th>
+                                <th class="pl-0 text-center">Dolares</th>
+                                <th class="pl-0 text-center">Pesos</th>
+                                <th class="pl-0 text-center">Bolivares</th>
+                                <th class="pl-0 text-center">Agregar</th>
+                                <th class="pl-0 text-center"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla_resultado_codigo_producto">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer hide" id="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>

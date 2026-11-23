@@ -1,0 +1,790 @@
+/* ============================================================
+   JTA · Tema claro del panel (POS)
+   Se carga después del tema base y antes de los estilos de página.
+   Remapea los tokens --dash-* con !important para que las páginas
+   hereden la paleta de la tienda sin reescribir cada hoja.
+   ============================================================ */
+
+@font-face {
+    font-family: 'Klyra';
+    src: url('../fonts/jta/klyra.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins JTA';
+    src: url('../fonts/jta/Poppins-Medium.otf') format('opentype');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Poppins JTA';
+    src: url('../fonts/jta/Poppins-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --jta-red: #A30A12;
+    --jta-red-deep: #7B070D;
+    --jta-gold: #C79838;
+    --jta-gold-deep: #A5832A;
+    --jta-gold-soft: #E4C57F;
+    --jta-cream: #FAF6ED;
+    --jta-cream-deep: #F2EADB;
+    --jta-ink: #241A15;
+    --jta-ink-soft: #6A5A4C;
+    --jta-line: #E7DFD2;
+    --jta-success: #3C6E52;
+    --jta-danger: #B3261E;
+
+    /* Tokens que usan las páginas del panel. El !important gana a los
+       :root que cada página define en su <style> inline. */
+    --dash-bg: var(--jta-cream) !important;
+    --dash-card: #FFFFFF !important;
+    --dash-border: var(--jta-line) !important;
+    --dash-mint: var(--jta-red) !important;
+    --dash-mint-dim: rgba(163, 10, 18, 0.08) !important;
+    --dash-text: var(--jta-ink) !important;
+    --dash-text-muted: var(--jta-ink-soft) !important;
+    --dash-danger: var(--jta-danger) !important;
+    --dash-info: var(--jta-gold) !important;
+
+    /* Compatibilidad con Bootstrap/Falcon del panel */
+    --primary-color: var(--jta-red) !important;
+    --bg-color: #FFFFFF !important;
+    --bg-secondary: var(--jta-cream) !important;
+    --text-primary: var(--jta-ink) !important;
+    --text-secondary: var(--jta-ink-soft) !important;
+    --border-color: var(--jta-line) !important;
+    --falcon-primary: var(--jta-red) !important;
+    --falcon-primary-rgb: 163, 10, 18 !important;
+    --falcon-body-bg: var(--jta-cream) !important;
+    --falcon-body-color: var(--jta-ink) !important;
+    --falcon-border-color: var(--jta-line) !important;
+    --falcon-heading-color: var(--jta-ink) !important;
+    --falcon-link-color: var(--jta-red) !important;
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+    background: var(--jta-cream) !important;
+    color: var(--jta-ink) !important;
+    font-family: 'Poppins JTA', 'Poppins', 'Inter', system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+body,
+body.nav-md,
+body.nav-sm,
+.container.body,
+.main_container {
+    background: var(--jta-cream) !important;
+    color: var(--jta-ink) !important;
+}
+
+/* Titulos sin negrita: el prefijo body gana a los estilos !important de cada pagina */
+body h1,
+body h2,
+body h3,
+body h4,
+body h5,
+body h6,
+body .x_title h2,
+body .page-title,
+body .dash-header h3,
+body .panel-header h6,
+body .form-title,
+body .modal-title {
+    font-family: 'Poppins JTA', 'Poppins', 'Inter', system-ui, sans-serif !important;
+    color: var(--jta-ink) !important;
+    font-weight: 400 !important;
+    letter-spacing: -0.01em;
+}
+
+a {
+    color: var(--jta-red);
+}
+
+a:hover {
+    color: var(--jta-red-deep);
+}
+
+::selection {
+    background: var(--jta-gold-soft);
+    color: var(--jta-ink);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--jta-cream-deep);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--jta-gold) !important;
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+    background: var(--jta-gold) !important;
+}
+
+/* ---------- Layout ---------- */
+.right_col {
+    background: var(--jta-cream) !important;
+}
+
+/* ---------- Tarjetas y paneles ---------- */
+.x_panel,
+.dash-panel,
+.panel,
+.card,
+.tile-stats,
+.widget,
+.modal-content,
+.swal2-popup,
+.dropdown-menu,
+.notif-panel,
+.navdrop-menu,
+.section-card,
+.caja-cerrada-container,
+.info-item,
+.stats-card {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+    border-radius: 14px !important;
+    color: var(--jta-ink) !important;
+    box-shadow: 0 1px 2px rgba(36, 26, 21, .04) !important;
+}
+
+.x_panel,
+.dash-panel {
+    overflow: hidden;
+}
+
+.x_title,
+.panel-header,
+.card-header,
+.modal-header,
+.modal-footer {
+    border-color: var(--jta-line) !important;
+}
+
+.x_title,
+.panel-header {
+    padding-bottom: 14px !important;
+}
+
+.panel-header,
+.card-header {
+    background: transparent !important;
+}
+
+.panel-body,
+.card-body,
+.x_content {
+    color: var(--jta-ink) !important;
+}
+
+.text-muted,
+.dash-text-muted {
+    color: var(--jta-ink-soft) !important;
+}
+
+/* ---------- Sidebar ---------- */
+#navbar {
+    background: #FFFFFF !important;
+    border-right: 1px solid var(--jta-line) !important;
+    padding-bottom: 16px;
+}
+
+/* Clic en una seccion la deja abierta (en movil manda el boton) */
+#navbar.open {
+    width: 16em;
+}
+
+/* Un poco de aire entre items y esquinas redondeadas */
+.navbar-items {
+    gap: 2px;
+}
+
+.navbar-item-inner {
+    color: var(--jta-ink-soft) !important;
+    border-radius: 10px;
+    padding-top: .8em;
+    padding-bottom: .8em;
+}
+
+.navbar-item-inner:hover {
+    background: var(--jta-cream-deep) !important;
+    color: var(--jta-red) !important;
+    box-shadow: none !important;
+}
+
+/* Activo: fondo tenue + barra roja, en vez de bloque rojo entero */
+.navbar-item-inner.active,
+.navbar-item-inner.active:hover {
+    background: rgba(163, 10, 18, .07) !important;
+    color: var(--jta-red) !important;
+}
+
+.navbar-item-inner.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 1.4em;
+    margin-top: -.7em;
+    border-radius: 0 3px 3px 0;
+    background: var(--jta-red);
+}
+
+.navbar-item-inner-icon-wrapper ion-icon,
+.navbar-item-inner-icon-wrapper i {
+    color: inherit !important;
+}
+
+/* ---------- Secciones del menu (sin dropdowns) ---------- */
+.navbar-section {
+    width: 100%;
+    margin-top: 10px;
+}
+
+.navbar-section-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: .7em 0 .35em;
+    color: var(--jta-ink);
+}
+
+.navbar-section-head .link-text {
+    font-size: .68rem;
+    font-weight: 400;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--jta-ink-soft);
+}
+
+/* Los items de la seccion solo se ven con el menu desplegado */
+.navbar-section-items {
+    display: none;
+    flex-direction: column;
+    gap: 1px;
+    /* alineados con el titulo de la seccion (columna del icono) */
+    margin: 0 4px 8px calc(5rem - 1em - 8px);
+    padding: 0;
+    list-style: none;
+}
+
+#navbar:hover .navbar-section-items,
+#navbar.open .navbar-section-items {
+    display: flex;
+}
+
+.navbar-section-items a {
+    display: block;
+    padding: .45em .6em;
+    border-radius: 8px;
+    font-size: .82rem;
+    color: var(--jta-ink-soft);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+
+.navbar-section-items a:hover {
+    background: var(--jta-cream-deep);
+    color: var(--jta-red);
+}
+
+.navbar-section-items a.active {
+    background: rgba(163, 10, 18, .07);
+    color: var(--jta-red);
+}
+
+/* Marca del menu */
+.brand-wordmark {
+    color: var(--jta-ink) !important;
+    font-family: 'Poppins JTA', 'Poppins', 'Inter', system-ui, sans-serif !important;
+    font-weight: 400 !important;
+    letter-spacing: .04em !important;
+}
+
+.brand-wordmark>span:first-child {
+    color: var(--jta-red) !important;
+}
+
+#navbar:hover .brand-lockup .brand-mark,
+#navbar.open .brand-lockup .brand-mark {
+    filter: none !important;
+}
+
+.menu-badge {
+    background: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+/* ---------- Topbar ---------- */
+.top_nav,
+.nav_menu {
+    background: #FFFFFF !important;
+    border-bottom: 1px solid var(--jta-line) !important;
+    box-shadow: none !important;
+}
+
+.page-title,
+.user-name,
+.user-toggle,
+.user-chevron,
+.notif-toggle {
+    color: var(--jta-ink) !important;
+}
+
+.user-avatar,
+.user-avatar-sm {
+    background: var(--jta-red) !important;
+    color: #FFFFFF !important;
+}
+
+.user-info .user-name {
+    font-family: 'Poppins JTA', 'Poppins', sans-serif !important;
+    font-weight: 600 !important;
+}
+
+.notif-panel,
+.dropdown-menu {
+    border: 1px solid var(--jta-line) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 40px -18px rgba(36, 26, 21, .30) !important;
+}
+
+.dropdown-header,
+.dropdown-item {
+    color: var(--jta-ink) !important;
+}
+
+.dropdown-item:hover {
+    background: var(--jta-cream) !important;
+    color: var(--jta-red) !important;
+}
+
+/* ---------- Formularios ---------- */
+.form-control,
+.form-select,
+select.form-control,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+textarea {
+    background: #FFFFFF !important;
+    color: var(--jta-ink) !important;
+    border: 1px solid var(--jta-line) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--jta-red) !important;
+    box-shadow: 0 0 0 3px rgba(163, 10, 18, .10) !important;
+}
+
+.form-control::placeholder,
+input::placeholder,
+textarea::placeholder {
+    color: #A29384 !important;
+}
+
+.input-group-text,
+.input-group-addon {
+    background: var(--jta-cream) !important;
+    color: var(--jta-ink-soft) !important;
+    border-color: var(--jta-line) !important;
+}
+
+label,
+.form-label,
+.control-label {
+    color: var(--jta-ink-soft) !important;
+    font-weight: 600;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+    border-radius: 10px !important;
+    font-family: 'Poppins JTA', 'Poppins', sans-serif !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+.btn-primary,
+.btn-success {
+    background: var(--jta-red) !important;
+    border-color: var(--jta-red) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-success:hover,
+.btn-success:focus {
+    background: var(--jta-red-deep) !important;
+    border-color: var(--jta-red-deep) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-dark {
+    background: var(--jta-ink) !important;
+    border-color: var(--jta-ink) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+    background: #3A2A22 !important;
+    border-color: #3A2A22 !important;
+    color: #FFFFFF !important;
+}
+
+.btn-danger {
+    background: var(--jta-danger) !important;
+    border-color: var(--jta-danger) !important;
+    color: #FFFFFF !important;
+}
+
+.btn-info {
+    background: var(--jta-gold) !important;
+    border-color: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+.btn-info:hover,
+.btn-info:focus {
+    background: var(--jta-gold-deep) !important;
+    border-color: var(--jta-gold-deep) !important;
+    color: var(--jta-ink) !important;
+}
+
+.btn-outline-info {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-gold) !important;
+    color: var(--jta-gold-deep) !important;
+}
+
+.btn-outline-info:hover {
+    background: var(--jta-cream) !important;
+    border-color: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+.btn-warning {
+    background: var(--jta-gold) !important;
+    border-color: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+.btn-secondary,
+.btn-outline-secondary {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+    color: var(--jta-ink-soft) !important;
+}
+
+.btn-secondary:hover,
+.btn-outline-secondary:hover {
+    background: var(--jta-cream) !important;
+    border-color: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+.btn-outline-success {
+    background: transparent !important;
+    border: 1px solid rgba(60, 110, 82, .35) !important;
+    color: var(--jta-success) !important;
+}
+
+.btn-outline-danger {
+    background: transparent !important;
+    border: 1px solid rgba(179, 38, 30, .30) !important;
+    color: var(--jta-danger) !important;
+}
+
+/* ---------- Tablas ---------- */
+.table,
+.dash-table,
+table.dataTable {
+    color: var(--jta-ink) !important;
+    background: transparent !important;
+}
+
+.table thead th,
+.dash-table thead th,
+table.dataTable thead th {
+    background: var(--jta-cream-deep) !important;
+    color: var(--jta-ink-soft) !important;
+    border-bottom: 1px solid var(--jta-line) !important;
+    font-family: 'Poppins JTA', 'Poppins', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.table td,
+.table th,
+.dash-table td,
+table.dataTable td {
+    border-color: var(--jta-line) !important;
+    color: var(--jta-ink) !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd),
+.table-striped>tbody>tr:nth-of-type(odd)>* {
+    background: #FCFAF5 !important;
+    color: var(--jta-ink) !important;
+}
+
+.table-hover tbody tr:hover,
+.table-hover>tbody>tr:hover>* {
+    background: #F7F0E4 !important;
+    color: var(--jta-ink) !important;
+}
+
+.table-info-cell {
+    background: rgba(199, 152, 56, .08) !important;
+}
+
+.table-warning-cell {
+    background: rgba(199, 152, 56, .14) !important;
+}
+
+/* DataTables */
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+    color: var(--jta-ink) !important;
+    border-radius: 8px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+    color: var(--jta-ink-soft) !important;
+    border-radius: 8px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--jta-red) !important;
+    border-color: var(--jta-red) !important;
+    color: #FFFFFF !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--jta-cream) !important;
+    border-color: var(--jta-line) !important;
+    color: var(--jta-red) !important;
+}
+
+.table-fixed thead th,
+.table-fixed tfoot td {
+    background: var(--jta-cream-deep) !important;
+    color: var(--jta-ink-soft) !important;
+    border-color: var(--jta-line) !important;
+}
+
+.pagination .page-link,
+.page-link {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+    color: var(--jta-ink-soft) !important;
+    border-radius: 8px !important;
+}
+
+.pagination .page-item.active .page-link,
+.page-link:hover {
+    background: var(--jta-red) !important;
+    border-color: var(--jta-red) !important;
+    color: #FFFFFF !important;
+}
+
+.pagination .page-item.disabled .page-link {
+    background: var(--jta-cream) !important;
+    color: #A29384 !important;
+    border-color: var(--jta-line) !important;
+}
+
+/* ---------- Tabs ---------- */
+.nav-tabs {
+    border-bottom: 1px solid var(--jta-line) !important;
+}
+
+.nav-tabs .nav-link,
+.dash-tabs .nav-link {
+    color: var(--jta-ink-soft) !important;
+    border: none !important;
+}
+
+.nav-tabs .nav-link.active,
+.dash-tabs .nav-link.active {
+    color: var(--jta-red) !important;
+    background: transparent !important;
+    border-bottom: 2px solid var(--jta-red) !important;
+}
+
+/* ---------- Select2 ---------- */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple,
+.select2-dropdown,
+.select2-search__field {
+    background: #FFFFFF !important;
+    color: var(--jta-ink) !important;
+    border: 1px solid var(--jta-line) !important;
+    border-radius: 10px !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: var(--jta-ink) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: var(--jta-red) !important;
+    color: #FFFFFF !important;
+}
+
+/* ---------- Modales / SweetAlert ---------- */
+.modal-content {
+    background: #FFFFFF !important;
+    color: var(--jta-ink) !important;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--jta-line) !important;
+}
+
+.modal-body,
+.modal-body label,
+.modal-body p,
+.modal-body h1,
+.modal-body h2,
+.modal-body h3,
+.modal-body h4 {
+    color: var(--jta-ink) !important;
+}
+
+.modal-header .close {
+    color: var(--jta-ink-soft) !important;
+    opacity: .7;
+}
+
+.swal2-popup {
+    background: #FFFFFF !important;
+    color: var(--jta-ink) !important;
+    border-radius: 16px !important;
+}
+
+.swal2-title,
+.swal2-html-container {
+    color: var(--jta-ink) !important;
+}
+
+/* ---------- Badges / alertas ---------- */
+.badge.bg-success,
+.bg-success {
+    background: var(--jta-success) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-danger,
+.bg-danger {
+    background: var(--jta-danger) !important;
+    color: #FFFFFF !important;
+}
+
+.badge.bg-warning,
+.bg-warning {
+    background: var(--jta-gold) !important;
+    color: var(--jta-ink) !important;
+}
+
+.alert-success {
+    background: #EEF6F1 !important;
+    border-color: #CFE3D7 !important;
+    color: var(--jta-success) !important;
+}
+
+.alert-danger {
+    background: #FBECEA !important;
+    border-color: #F3CFCB !important;
+    color: var(--jta-danger) !important;
+}
+
+/* ---------- Detalles frecuentes ---------- */
+.info-item {
+    background: #FFFFFF !important;
+    border: 1px solid var(--jta-line) !important;
+}
+
+.info-item:hover {
+    background: var(--jta-cream) !important;
+}
+
+.info-icon,
+.avatar-letter {
+    background: var(--jta-cream-deep) !important;
+    color: var(--jta-red) !important;
+}
+
+.info-value,
+.stat-value {
+    color: var(--jta-ink) !important;
+}
+
+.dash-header,
+.panel-header h6,
+.x_title h2 {
+    color: var(--jta-ink) !important;
+}
+
+/* Enlaces y textos sobre fondos claros */
+.text-white.page-title,
+.nav_menu .text-white,
+.nav_menu .text-white * {
+    color: var(--jta-ink) !important;
+}
+
+/* Mantener texto blanco dentro de botones rellenos */
+.btn.text-white,
+.btn.text-white *,
+.btn-dark,
+.btn-dark *,
+.btn-primary,
+.btn-primary *,
+.btn-success,
+.btn-success *,
+.btn-danger,
+.btn-danger * {
+    color: #FFFFFF !important;
+}

@@ -1,0 +1,21 @@
+# Carpeta de herramientas/credenciales de agentes (local)
+.agents/
+
+# Credenciales locales (se cargan desde fuera del proyecto)
+.env
+
+# Proyectos de vídeo generados con HyperFrames (frames, renders, música)
+temp/pos-promo/
+temp/pos-promo-vertical/
+temp/promo-loreanny/
+temp/handoff-loreanny/
+temp/promo-store-steps/
+/publico/hotspot-login/backup
+/publico/hotspot-login
+/temp
+
+# Logs de ejecución
+/logs/*.log
+
+# Imágenes subidas por usuarios (runtime, no versionar)
+/uploads/
