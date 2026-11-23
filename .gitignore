@@ -18,4 +18,5 @@ temp/promo-store-steps/
 /logs/*.log
 
 # Imágenes subidas por usuarios (runtime, no versionar)
-/uploads/
+/uploads/*
+!/uploads/.htaccess
