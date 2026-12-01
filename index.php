@@ -2183,6 +2183,101 @@ a:hover {
         height: 40px;
     }
 }
+
+@media (max-width: 767.98px) {
+    .navbar-custom .jta-header {
+        flex-wrap: nowrap !important;
+        gap: 10px;
+        padding: 9px 14px;
+    }
+
+    .navbar-custom .navbar-brand {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        justify-content: flex-start !important;
+        margin: 0 !important;
+    }
+
+    .navbar-custom .header-actions {
+        width: auto !important;
+        flex: 0 1 auto !important;
+        justify-content: flex-end !important;
+        gap: .35rem !important;
+        margin-left: auto !important;
+        min-width: 0;
+    }
+
+    .navbar-custom .header-actions > * {
+        flex: 0 0 auto;
+    }
+
+    .navbar-custom .header-actions .btn-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    /* En móvil quedan buscador, carrito y cuenta; el resto vive en el perfil. */
+    .navbar-custom .header-actions .btn-favorito-nav,
+    .navbar-custom .header-actions #reward-dropdown,
+    .navbar-custom .header-actions #notif-dropdown {
+        display: none !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .navbar-custom .jta-header {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .navbar-custom .header-actions {
+        gap: .25rem !important;
+    }
+
+    .navbar-custom .header-actions .btn-icon {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+/* El modal no debe reflowar ni recomponer el texto del fondo. */
+html {
+    scrollbar-gutter: stable;
+}
+
+body.modal-open {
+    padding-right: 0 !important;
+}
+
+.modal-backdrop,
+.modal-backdrop.show {
+    background-color: #17110e;
+    opacity: .55 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+body.modal-open .navbar-custom,
+body.modal-open .jta-catbar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+#modalGuardarCarrito,
+#modalListarCarts {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+@media (max-width: 767.98px) {
+    /* En móvil la capa translúcida hacía que el texto del fondo se viera
+       duplicado al componer. Un fondo opaco evita el artefacto. */
+    .modal-backdrop,
+    .modal-backdrop.show {
+        background-color: #1b1411 !important;
+        opacity: 1 !important;
+    }
+}
     </style>
 
     <!-- Chat System CSS -->
@@ -5426,7 +5521,7 @@ a:hover {
     </div>
 
     <!-- Modal Guardar Carrito -->
-    <div class="modal fade" id="modalGuardarCarrito" tabindex="-1" aria-hidden="true" style="backdrop-filter: blur(5px);">
+    <div class="modal fade" id="modalGuardarCarrito" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content shadow-lg border-0">
                 <div class="modal-header bg-success text-white">
@@ -5448,7 +5543,7 @@ a:hover {
     </div>
 
     <!-- Modal Listar Carritos -->
-    <div class="modal fade" id="modalListarCarts" tabindex="-1" aria-hidden="true" style="backdrop-filter: blur(5px);">
+    <div class="modal fade" id="modalListarCarts" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content shadow-lg border-0">
                 <div class="modal-header bg-success text-white">
