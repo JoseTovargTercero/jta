@@ -20,3 +20,11 @@ temp/promo-store-steps/
 # Imágenes subidas por usuarios (runtime, no versionar)
 /uploads/*
 !/uploads/.htaccess
+
+# Fotos de productos para la demostración (sí versionar)
+!/iseller_store/assets/img/productos/
+!/iseller_store/assets/img/productos/**
+!/iseller_store/assets/img/tiendas/
+!/iseller_store/assets/img/tiendas/**
+!/uploads/productos/
+!/uploads/productos/**
