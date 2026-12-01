@@ -8,6 +8,7 @@ require_once('session.php');
 require("_tasas_cambio.php");
 require("_calculadrora_precios.php");
 require_once(__DIR__ . '/../../configurar/_canal.php');
+require_once(__DIR__ . '/../../configurar/stock_ventas.php');
 
 $desscontado = '';
 
@@ -429,7 +430,9 @@ function guardarArticulosOrden($conexion_store, $cart, $orderID)
             $stmtStockParaMayor->bind_param("iii", $id_stock, $item['id_sucursal'], $item['bss_id']);
             $stmtStockParaMayor->execute();
             $result = $stmtStockParaMayor->get_result()->fetch_assoc();
-            $stock = max(0, $result['stock'] - ($item['qty'] * $item['cantidadPaca']));
+            $stockAnteriorMayor = (float) ($result['stock'] ?? 0);
+            $descontadoMayor = (float) $item['qty'] * (float) $item['cantidadPaca'];
+            $stock = max(0, $stockAnteriorMayor - $descontadoMayor);
             // se debe multiplicar por la cantidad
 
 
@@ -437,17 +440,39 @@ function guardarArticulosOrden($conexion_store, $cart, $orderID)
 
             $updateStmtMayor->bind_param("iiii", $stock, $id_stock, $item['id_sucursal'], $item['bss_id']);
             $updateStmtMayor->execute();
+
+            venta_kardex_stock_id(
+                $conexion,
+                (int) $item['bss_id'],
+                (int) $item['id_sucursal'],
+                (int) $id_stock,
+                -$descontadoMayor,
+                'VENTA',
+                ['referencia_tipo' => 'tienda_orden', 'notas' => 'Venta tienda (al mayor)']
+            );
         } else {
 
             // Actualizar stock
             $stmtStock->bind_param("iii", $item['id'], $item['id_sucursal'], $item['bss_id']);
             $stmtStock->execute();
             $result = $stmtStock->get_result()->fetch_assoc();
-            $stock = max(0, $result['stock'] - $item['qty']);
+            $stockAnteriorDetal = (float) ($result['stock'] ?? 0);
+            $stock = max(0, $stockAnteriorDetal - $item['qty']);
 
 
             $updateStmt->bind_param("iiii", $stock, $item['id'], $item['id_sucursal'], $item['bss_id']);
             $updateStmt->execute();
+
+            venta_kardex_registrar(
+                $conexion,
+                (int) $item['bss_id'],
+                (int) $item['id_sucursal'],
+                (int) $item['id'],
+                $stockAnteriorDetal,
+                (float) $stock,
+                'VENTA',
+                ['referencia_tipo' => 'tienda_orden', 'notas' => 'Venta tienda']
+            );
         }
     }
 

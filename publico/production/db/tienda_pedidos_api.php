@@ -2,8 +2,6 @@
 require_once('../../../configurar/configuracion.php');
 require_once('../../../configurar/session.php');
 require_once('../../../iseller_store/core/estados_orden.php');
-require_once(__DIR__ . '/../includes/push_fcm.php');
-require_once(__DIR__ . '/transportista_negocio.php');
 require_once(__DIR__ . '/../../../iseller_store/core/combos.php');
 
 if (!isset($_SESSION['bss_id'])) {
@@ -18,9 +16,6 @@ $action = $_POST['action'] ?? $_GET['action'] ?? '';
 // La tabla de planes es utf8mb4; con la conexión en utf8 (3 bytes) un nombre
 // con emoji falla en hosting con sql_mode estricto.
 $conexion->set_charset('utf8mb4');
-if (in_array($action, ['cambiar_estado', 'cambiar_transportista', 'notificar_transportista', 'solicitar_transportista'], true)) {
-    push_asegurar_tabla($conexion);
-}
 
 header('Content-Type: application/json');
 
@@ -57,50 +52,20 @@ register_shutdown_function(function () use ($__debugPedidos) {
 });
 
 if ($action === 'listar') {
-    $tieneServicios = false;
-    $resTp = $conexion->query("SHOW TABLES LIKE 'transportista_servicios'");
-    $tieneServicios = $resTp && $resTp->num_rows > 0;
-    $joinTp = $tieneServicios
-        ? "LEFT JOIN transportista_servicios s
-                 ON s.tipo = 'delivery' AND s.numero_pedido = CAST(o.id AS CHAR) AND s.bss_id = o.bss_id"
-        : '';
-    $colsTp = $tieneServicios
-        ? "s.estado AS transportista_estado, s.creado_en AS transportista_desde,
-           TIMESTAMPDIFF(MINUTE, s.creado_en, NOW()) AS transportista_minutos,"
-        : "NULL AS transportista_estado, NULL AS transportista_desde, NULL AS transportista_minutos,";
-
-    $sqlListar = function (string $colsTp, string $joinTp): string {
-        return "SELECT o.id, o.status, o.total_price, o.total_price_bs, o.total_price_cop,
+    $sqlListar = "SELECT o.id, o.status, o.total_price, o.total_price_bs, o.total_price_cop,
                        o.created, o.cliente, o.negocio_id, o.bss_id,
                        o.tipoPago, o.tipo_entrega, o.numero_operacion_bancaria,
                        o.hora_operacion_bancaria, o.direccion_id,
                        COALESCE(NULLIF(u.nombre, ''), d.nombre_receptor) AS cliente_nombre,
                        COALESCE(NULLIF(u.telefono, ''), d.telefono) AS cliente_telefono,
-                       u.email AS cliente_email,
-                       $colsTp
-                       o.id AS _dummy
+                       u.email AS cliente_email
                 FROM tienda_ordenes o
                 LEFT JOIN tienda_usuarios u ON o.customer_id = u.id
                 LEFT JOIN tienda_usuarios_direcciones d ON o.direccion_id = d.id
-                $joinTp
                 WHERE o.bss_id = ?
                 ORDER BY o.id DESC";
-    };
 
-    $stmt = $conexion->prepare($sqlListar($colsTp, $joinTp));
-    if (!$stmt && $tieneServicios) {
-        // La tabla existe pero puede tener el esquema viejo (sin bss_id) o el
-        // usuario de la BD no puede leerla: los pedidos deben listarse igual.
-        error_log('tienda_pedidos_api listar transportista: ' . $conexion->error);
-        transportista_servicios_preparar_espera($conexion);
-        $stmt = $conexion->prepare($sqlListar($colsTp, $joinTp));
-        if (!$stmt) {
-            $stmt = $conexion->prepare($sqlListar(
-                "NULL AS transportista_estado, NULL AS transportista_desde, NULL AS transportista_minutos,",
-                ''
-            ));
-        }
-    }
+    $stmt = $conexion->prepare($sqlListar);
     if (!$stmt) {
         throw new RuntimeException('listar: ' . $conexion->error);
     }
@@ -114,19 +79,6 @@ if ($action === 'listar') {
         throw new RuntimeException('listar json: ' . json_last_error_msg());
     }
     echo $json;
-    exit;
-}
-
-/* ─── 1b. Transportistas disponibles para asignar un delivery ─────────── */
-if ($action === 'listar_transportistas') {
-    // Solo los que el negocio agregó en "Mis transportistas" y pueden hacer deliveries.
-    $data = array_values(array_filter(
-        transportista_negocio_listar($conexion, (int)$bss_id),
-        function ($t) {
-            return (int)$t['activo'] === 1 && (int)$t['deliverys'] === 1;
-        }
-    ));
-    echo json_encode(['ok' => true, 'data' => $data]);
     exit;
 }
 
@@ -157,14 +109,6 @@ if ($action === 'detalle') {
         echo json_encode(['ok'=>false, 'msg'=>'Orden no encontrada']); exit;
     }
 
-    // Transportista asignado (si es un delivery ya enviado)
-    $tpActual = transportista_servicio_actual($conexion, (int)$bss_id, $id);
-    $orden['transportista_id'] = $tpActual['transportista_id'] ?? null;
-    $orden['transportista_nombre'] = $tpActual['nombre'] ?? null;
-    $orden['transportista_estado'] = $tpActual['estado'] ?? null;
-    $orden['transportista_desde'] = $tpActual['creado_en'] ?? null;
-    $orden['transportista_minutos'] = isset($tpActual['minutos']) ? (int)$tpActual['minutos'] : null;
-
     // Artículos de la orden
     $sqlArts = "SELECT a.*, p.nombre AS producto_nombre, s.nombre AS sucursal_nombre
                 FROM tienda_orden_articulos a
@@ -194,19 +138,12 @@ if ($action === 'detalle') {
 if ($action === 'cambiar_estado') {
     $id = (int)($_POST['id'] ?? 0);
     $status = (int)($_POST['status'] ?? 0);
-    $transportistaId = (int)($_POST['transportista_id'] ?? 0);
 
     if (!$id || !$status) { echo json_encode(['ok'=>false, 'msg'=>'Datos inválidos']); exit; }
 
-    // Antes de la transacción: CREATE TABLE provoca commit implícito.
-    transportista_negocio_asegurar($conexion);
-
-    // 6 = transportista asignado (solo delivery, antes de enviar).
-    // El historial del cliente conserva "en_revision": el perfil muestra
-    // "Transportista asignado" leyendo el status real de la orden.
-    $estatus_map     = [1 => 'pendiente', 2 => 'en_revision', 3 => 'enviada', 4 => 'entregada', 5 => 'rechazada', 6 => 'en_revision'];
+    $estatus_map     = [1 => 'pendiente', 2 => 'en_revision', 3 => 'enviada', 4 => 'entregada', 5 => 'rechazada'];
     $estatus_cliente = $estatus_map[$status] ?? 'pendiente';
-    $statusLabels    = [1 => 'Pendiente', 2 => 'En preparación', 3 => 'Enviado', 4 => 'Entregado', 5 => 'Rechazado', 6 => 'Transportista asignado'];
+    $statusLabels    = [1 => 'Pendiente', 2 => 'En preparación', 3 => 'Enviado', 4 => 'Entregado', 5 => 'Rechazado'];
     $label           = $statusLabels[$status] ?? "Estatus #$status";
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -225,16 +162,16 @@ if ($action === 'cambiar_estado') {
         }
 
         // Solo avanzar al siguiente estado (o rechazar desde cualquier punto).
-        // Delivery: 1 → 2 → 6 (transportista asignado) → 3 (enviado) → 4.
-        // Retiro:   1 → 2 → 3 → 4.
+        // Delivery y retiro comparten el mismo flujo: 1 → 2 → 3 → 4.
         $actual = (int)$orden['status'];
-        $esDelivery = (string)$orden['tipo_entrega'] === 'delivery';
         $siguiente = 0;
         if ($actual === 1) {
             $siguiente = 2;
         } elseif ($actual === 2) {
-            $siguiente = $esDelivery ? 6 : 3;
-        } elseif ($actual === 6 && $esDelivery) {
+            $siguiente = 3;
+        } elseif ($actual === 6) {
+            // Compatibilidad con pedidos antiguos que quedaron en un estado
+            // intermedio ya retirado del flujo.
             $siguiente = 3;
         } elseif ($actual === 3) {
             $siguiente = 4;
@@ -244,41 +181,6 @@ if ($action === 'cambiar_estado') {
             $conexion->rollback();
             echo json_encode(['ok' => false, 'msg' => 'Transición no válida: solo se puede avanzar al siguiente estado']);
             exit;
-        }
-
-        // Delivery: al asignar (6) o enviar (3) debe haber transportista.
-        $transportistaAsignado = null;
-        if ($esDelivery && ($status === 6 || $status === 3)) {
-            if ($transportistaId > 0) {
-                $stmtT = $conexion->prepare(
-                    "SELECT t.id, t.nombre
-                       FROM transportista_por_negocio r
-                       INNER JOIN transportistas t ON t.id = r.transportista_id
-                      WHERE r.bss_id = ? AND t.id = ? AND t.activo = 1 AND t.deliverys = 1
-                      LIMIT 1"
-                );
-                $stmtT->bind_param("ii", $bss_id, $transportistaId);
-                $stmtT->execute();
-                $transportistaAsignado = $stmtT->get_result()->fetch_assoc();
-                $stmtT->close();
-                if (!$transportistaAsignado) {
-                    $conexion->rollback();
-                    echo json_encode(['ok' => false, 'msg' => 'Transportista no válido o inactivo']);
-                    exit;
-                }
-            } elseif ($status === 6) {
-                $conexion->rollback();
-                echo json_encode(['ok' => false, 'msg' => 'Selecciona un transportista para asignar el delivery']);
-                exit;
-            } else {
-                // Enviar: el transportista ya se asignó en el estado anterior.
-                $tpActual = transportista_servicio_actual($conexion, (int)$bss_id, $id);
-                if (!$tpActual || in_array((string)$tpActual['estado'], ['rechazado', 'cancelado'], true)) {
-                    $conexion->rollback();
-                    echo json_encode(['ok' => false, 'msg' => 'Asigna un transportista antes de enviar el delivery']);
-                    exit;
-                }
-            }
         }
 
         // 1. Actualizar estatus de la orden
@@ -400,11 +302,6 @@ if ($action === 'cambiar_estado') {
             $stmt->close();
         }
 
-        // 4. Asignación al transportista (delivery: al asignar o reasignar)
-        if ($transportistaAsignado) {
-            transportista_asignar_delivery($conexion, (int)$bss_id, $id, $transportistaId);
-        }
-
         $conexion->commit();
     } catch (Throwable $e) {
         $conexion->rollback();
@@ -430,176 +327,10 @@ if ($action === 'cambiar_estado') {
         }
     }
 
-    // 5. Push al transportista con el delivery recién asignado
-    $pushTransportista = null;
-    if ($transportistaAsignado) {
-        $pushTransportista = transportista_notificar_asignacion($conexion, (int)$bss_id, $id, $transportistaId);
-    }
-
-    echo json_encode(['ok' => true, 'push' => $pushTransportista]);
+    echo json_encode(['ok' => true]);
     exit;
 }
 
-/* ─── 3b. Cambiar transportista de un delivery ya enviado ─────────────── */
-/* 3c. Solicitar transportista (solicitud abierta) */
-if ($action === 'solicitar_transportista') {
-    $id = (int)($_POST['id'] ?? 0);
-    if (!$id) {
-        echo json_encode(['ok' => false, 'msg' => 'Datos inválidos']);
-        exit;
-    }
-
-    $stmt = $conexion->prepare("SELECT status, tipo_entrega FROM tienda_ordenes WHERE id = ? AND bss_id = ? LIMIT 1");
-    $stmt->bind_param('ii', $id, $bss_id);
-    $stmt->execute();
-    $orden = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-
-    if (!$orden) {
-        echo json_encode(['ok' => false, 'msg' => 'Orden no encontrada']);
-        exit;
-    }
-    if ((string)$orden['tipo_entrega'] !== 'delivery') {
-        echo json_encode(['ok' => false, 'msg' => 'El pedido no es un delivery']);
-        exit;
-    }
-    if ((int)$orden['status'] !== 2) {
-        echo json_encode(['ok' => false, 'msg' => 'El pedido debe estar en preparación']);
-        exit;
-    }
-
-    transportista_negocio_asegurar($conexion);
-
-    $actual = transportista_servicio_actual($conexion, (int)$bss_id, $id);
-    if ($actual && in_array((string)$actual['estado'], ['asignado', 'aceptado', 'en_camino', 'completado'], true)) {
-        echo json_encode(['ok' => false, 'msg' => 'El pedido ya tiene un transportista asignado']);
-        exit;
-    }
-    if (!$actual || (string)$actual['estado'] !== 'esperando') {
-        if (!transportista_solicitar_delivery($conexion, (int)$bss_id, $id)) {
-            echo json_encode(['ok' => false, 'msg' => 'No se pudo crear la solicitud']);
-            exit;
-        }
-    }
-
-    // Push a todos los transportistas activos del negocio.
-    $enviados = 0;
-    $total = 0;
-    $errores = [];
-    foreach (transportista_negocio_listar($conexion, (int)$bss_id) as $t) {
-        if ((int)$t['activo'] !== 1 || (int)$t['deliverys'] !== 1) {
-            continue;
-        }
-        $total++;
-        $r = enviar_push_transportista(
-            $conexion,
-            (int)$t['id'],
-            'Delivery disponible',
-            'Pedido #' . $id . ' — toca para aceptarlo',
-            ['tipo' => 'delivery', 'pedido' => (string)$id, 'bss_id' => (string)$bss_id]
-        );
-        if (!empty($r['ok'])) {
-            $enviados++;
-        } else {
-            $errores[] = $t['nombre'] . ': ' . ($r['msg'] ?? 'No se pudo enviar');
-        }
-    }
-
-    echo json_encode([
-        'ok' => true,
-        'estado' => 'esperando',
-        'enviados' => $enviados,
-        'total' => $total,
-        'errores' => $errores,
-        'msg' => $total === 0
-            ? 'No hay transportistas activos registrados en la tienda.'
-            : '',
-    ]);
-    exit;
-}
-
-if ($action === 'cambiar_transportista') {
-    $id = (int)($_POST['id'] ?? 0);
-    $transportistaId = (int)($_POST['transportista_id'] ?? 0);
-    if (!$id || !$transportistaId) {
-        echo json_encode(['ok' => false, 'msg' => 'Datos inválidos']);
-        exit;
-    }
-
-    $stmt = $conexion->prepare("SELECT status, tipo_entrega FROM tienda_ordenes WHERE id = ? AND bss_id = ? LIMIT 1");
-    $stmt->bind_param("ii", $id, $bss_id);
-    $stmt->execute();
-    $orden = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-
-    if (!$orden) {
-        echo json_encode(['ok' => false, 'msg' => 'Orden no encontrada']);
-        exit;
-    }
-    if ((string)$orden['tipo_entrega'] !== 'delivery') {
-        echo json_encode(['ok' => false, 'msg' => 'Solo los pedidos delivery tienen transportista']);
-        exit;
-    }
-    if (!in_array((int)$orden['status'], [6, 3], true)) {
-        echo json_encode(['ok' => false, 'msg' => 'Solo se puede cambiar el transportista de un pedido asignado o enviado']);
-        exit;
-    }
-
-    transportista_negocio_asegurar($conexion);
-    $stmt = $conexion->prepare(
-        "SELECT t.id, t.nombre
-           FROM transportista_por_negocio r
-           INNER JOIN transportistas t ON t.id = r.transportista_id
-          WHERE r.bss_id = ? AND t.id = ? AND t.activo = 1 AND t.deliverys = 1
-          LIMIT 1"
-    );
-    $stmt->bind_param("ii", $bss_id, $transportistaId);
-    $stmt->execute();
-    $transportista = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-    if (!$transportista) {
-        echo json_encode(['ok' => false, 'msg' => 'Transportista no válido o inactivo']);
-        exit;
-    }
-
-    if (!transportista_asignar_delivery($conexion, (int)$bss_id, $id, $transportistaId, 'Transportista cambiado desde el panel')) {
-        echo json_encode(['ok' => false, 'msg' => 'No se pudo cambiar el transportista']);
-        exit;
-    }
-
-    $pushTransportista = transportista_notificar_asignacion($conexion, (int)$bss_id, $id, $transportistaId, 'Delivery reasignado');
-
-    echo json_encode(['ok' => true, 'transportista' => $transportista['nombre'], 'push' => $pushTransportista]);
-    exit;
-}
-
-/* ─── 3c. Reenviar la notificación al transportista asignado ───────────── */
-if ($action === 'notificar_transportista') {
-    $id = (int)($_POST['id'] ?? 0);
-    if (!$id) {
-        echo json_encode(['ok' => false, 'msg' => 'Pedido inválido']);
-        exit;
-    }
-
-    $tp = transportista_servicio_actual($conexion, (int)$bss_id, $id);
-    if (!$tp || (int)$tp['transportista_id'] <= 0) {
-        echo json_encode(['ok' => false, 'msg' => 'El pedido no tiene transportista asignado']);
-        exit;
-    }
-
-    $pushTransportista = transportista_notificar_asignacion(
-        $conexion,
-        (int)$bss_id,
-        $id,
-        (int)$tp['transportista_id'],
-        'Delivery asignado'
-    );
-
-    echo json_encode(['ok' => true, 'push' => $pushTransportista]);
-    exit;
-}
-
-/* ─── 4. Planes de Entrega (Delivery) ────────────────────────────────── */
 function generarCodigoPlan(mysqli $conexion): string {
     $letras = 'abcdefghijklmnopqrstuvwxyz';
     do {
@@ -696,7 +427,7 @@ if ($action === 'listar_delivery_disponibles') {
             FROM tienda_ordenes o
             LEFT JOIN tienda_usuarios u ON o.customer_id = u.id
             LEFT JOIN tienda_usuarios_direcciones d ON o.direccion_id = d.id
-            WHERE o.bss_id = ? AND o.tipo_entrega = 'delivery' AND o.status IN (1, 2, 3, 6)
+            WHERE o.bss_id = ? AND o.tipo_entrega = 'delivery' AND o.status IN (1, 2, 3)
             ORDER BY o.id DESC";
     $stmt = $conexion->prepare($sql);
     $stmt->bind_param("i", $bss_val);

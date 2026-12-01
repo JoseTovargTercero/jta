@@ -107,14 +107,6 @@ const configPaginas = {
     titulo: "Pedidos",
     subtitulo: "Pedidos de tu tienda virtual",
   },
-  "tienda_transportistas.php": {
-    titulo: "Mis transportistas",
-    subtitulo: "Transportistas habilitados para tus deliveries",
-  },
-  "tienda_seguimiento.php": {
-    titulo: "Seguimiento de deliverys",
-    subtitulo: "Estado, transportista y última ubicación en el mapa",
-  },
   "tienda_chat.php": {
     titulo: "Chat",
     subtitulo: "Conversaciones con tus clientes",

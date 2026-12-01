@@ -71,11 +71,11 @@ if (!function_exists('push_habilitado')) {
 
     /**
      * Asegura la tabla de tokens y que un mismo teléfono pueda estar registrado
-     * a la vez como panel y como transportista.
+     * en más de un tipo de cliente.
      *
-     * El índice viejo `uq_push_token` era único solo por token: al iniciar sesión
-     * como transportista se actualizaba la fila del panel y se perdía su push (y
-     * viceversa). El índice compuesto conserva una fila por tipo/usuario.
+     * El índice viejo `uq_push_token` era único solo por token y hacía que un
+     * dispositivo reemplazara el registro de otro tipo/usuario. El índice
+     * compuesto conserva una fila por tipo/usuario.
      */
     function push_asegurar_tabla(mysqli $conexion): void
     {
@@ -398,125 +398,4 @@ if (!function_exists('push_habilitado')) {
         }
     }
 
-    /**
-     * Push de datos para el transportista.
-     * Sin bloque "notification": el mensaje pasa siempre por PosFcmService.onMessageReceived,
-     * que lo pinta y abre el panel del transportista al tocarlo.
-     *
-     * Devuelve el resultado para que el panel pueda avisar por qué no se envió
-     * (push deshabilitado, sin token de la app, error de Firebase...).
-     */
-    function enviar_push_transportista(mysqli $conexion, int $transportistaId, string $titulo, string $cuerpo, array $data = []): array
-    {
-        if (!push_habilitado()) {
-            push_log('transp: push deshabilitado en el servidor', ['transportista' => $transportistaId]);
-            return ['ok' => false, 'sent' => 0, 'msg' => 'Las notificaciones push no están habilitadas en el servidor.'];
-        }
-        if ($transportistaId <= 0) {
-            return ['ok' => false, 'sent' => 0, 'msg' => 'Transportista inválido.'];
-        }
-
-        try {
-            $project = push_project_id();
-            if (!$project) {
-                push_log('transp: falta FCM_SERVICE_ACCOUNT/FCM_PROJECT_ID', ['transportista' => $transportistaId]);
-                return ['ok' => false, 'sent' => 0, 'msg' => 'Firebase no está configurado en el servidor.'];
-            }
-
-            $access = push_access_token();
-            if (!$access) {
-                return ['ok' => false, 'sent' => 0, 'msg' => 'No se pudo autenticar con Firebase.'];
-            }
-
-            $stmt = $conexion->prepare("SELECT id, token FROM push_dispositivos WHERE tipo = 'transp' AND usuario_id = ?");
-            if (!$stmt) {
-                push_log('transp: no se pudieron leer los dispositivos', ['transportista' => $transportistaId, 'error' => $conexion->error]);
-                return ['ok' => false, 'sent' => 0, 'msg' => 'No se pudieron leer los dispositivos del transportista.'];
-            }
-            $stmt->bind_param('i', $transportistaId);
-            $stmt->execute();
-            $dispositivos = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-            $stmt->close();
-            if (!$dispositivos) {
-                push_log('transp: sin token registrado', ['transportista' => $transportistaId]);
-                return ['ok' => false, 'sent' => 0, 'msg' => 'El transportista no tiene la app con notificaciones registradas.'];
-            }
-
-            $data['titulo'] = $titulo;
-            $data['mensaje'] = $cuerpo;
-
-            $url = "https://fcm.googleapis.com/v1/projects/$project/messages:send";
-            $headers = [
-                'Authorization: Bearer ' . $access,
-                'Content-Type: application/json',
-            ];
-
-            $enviados = 0;
-            $ultimoError = '';
-            $inicioPush = microtime(true);
-            foreach ($dispositivos as $d) {
-                // La asignación no debe quedarse esperando si FCM no responde.
-                if (microtime(true) - $inicioPush >= 6) {
-                    $ultimoError = 'Firebase tardó demasiado en responder; el pedido quedó asignado.';
-                    break;
-                }
-                $mensaje = [
-                    'token'   => $d['token'],
-                    'data'    => array_map('strval', $data),
-                    'android' => ['priority' => 'high'],
-                ];
-
-                $r = fcm_http_post($url, $headers, json_encode(['message' => $mensaje]));
-
-                $cuerpoError = (string)$r['body'];
-                $tokenMuerto = $r['status'] === 404
-                    || stripos($cuerpoError, 'UNREGISTERED') !== false
-                    || stripos($cuerpoError, 'not a valid FCM registration token') !== false;
-                $tokenAjeno = stripos($cuerpoError, 'SenderId mismatch') !== false;
-
-                if ($tokenMuerto) {
-                    $del = $conexion->prepare("DELETE FROM push_dispositivos WHERE id = ?");
-                    $del->bind_param('i', $d['id']);
-                    $del->execute();
-                    $del->close();
-                    push_log('transp: token vencido eliminado', [
-                        'transportista' => $transportistaId,
-                        'token' => push_token_abreviado((string)$d['token']),
-                        'status' => $r['status'],
-                    ]);
-                    $ultimoError = 'La app del transportista tiene un token vencido; debe abrir la app para registrarse de nuevo.';
-                } elseif ($r['status'] < 200 || $r['status'] >= 300) {
-                    $errorGoogle = '';
-                    $jsonError = json_decode($cuerpoError, true);
-                    if (!empty($jsonError['error']['message'])) {
-                        $errorGoogle = ' ' . $jsonError['error']['message'];
-                    }
-                    $pista = $r['status'] === 403
-                        ? ' (revisa que FCM_SERVICE_ACCOUNT sea del MISMO proyecto Firebase que google-services.json y que FCM_PROJECT_ID no apunte a otro proyecto)'
-                        : '';
-                    push_log('transp: error de Firebase' . $pista, [
-                        'transportista' => $transportistaId,
-                        'token' => push_token_abreviado((string)$d['token']),
-                        'status' => $r['status'],
-                        'proyecto' => push_project_id(),
-                        'error' => $cuerpoError,
-                    ]);
-                    $ultimoError = $tokenAjeno
-                        ? 'El token de la app y la service account no son del mismo proyecto Firebase (servidor: ' . push_project_id() . '). Debe coincidir con el proyecto de la app.'
-                        : 'Firebase rechazó la notificación (' . $r['status'] . ').' . $errorGoogle;
-                } else {
-                    $enviados++;
-                }
-            }
-
-            if ($enviados > 0) {
-                push_log('transp: enviado', ['transportista' => $transportistaId, 'sent' => $enviados]);
-                return ['ok' => true, 'sent' => $enviados, 'msg' => ''];
-            }
-            return ['ok' => false, 'sent' => 0, 'msg' => $ultimoError ?: 'Firebase rechazó la notificación.'];
-        } catch (Throwable $e) {
-            push_log('transp: excepcion', ['transportista' => $transportistaId, 'error' => $e->getMessage()]);
-            return ['ok' => false, 'sent' => 0, 'msg' => 'Error interno al enviar la notificación.'];
-        }
     }
-}

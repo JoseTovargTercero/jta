@@ -47,7 +47,7 @@ if (empty($tienda_slug)) {
 
 if ($tienda_slug) {
     // Buscar el negocio en la base de datos unificada
-    $stmtNegocio = $conexion->prepare("SELECT id, nombre, logo_url, portada_url, config_delivery, lat, lng, nombre_visible, eslogan, categoria, reputacion_total, reputacion_recomiendan, reputacion_pct, geo_estado, geo_municipio, direccion_tienda FROM negocio WHERE slug = ? AND tiene_tienda_virtual = 1 AND estado = 'activo'");
+    $stmtNegocio = $conexion->prepare("SELECT id, nombre, logo_url, portada_url, whatsapp, config_delivery, horarios, lat, lng, nombre_visible, eslogan, categoria, reputacion_total, reputacion_recomiendan, reputacion_pct, geo_estado, geo_municipio, direccion_tienda FROM negocio WHERE slug = ? AND tiene_tienda_virtual = 1 AND estado = 'activo'");
     if ($stmtNegocio) {
         $stmtNegocio->bind_param("s", $tienda_slug);
         $stmtNegocio->execute();
@@ -911,7 +911,76 @@ a:hover {
 .jta-search:focus-within {
     border-color: var(--jta-gold);
     background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(199, 152, 56, .16), 0 2px 6px rgba(36, 26, 21, .05);
+    box-shadow: none;
+}
+
+.jta-search .header-search-input:focus,
+.jta-search .header-search-input:focus-visible,
+.mobile-search-overlay .header-search-input:focus,
+.mobile-search-overlay .header-search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.mobile-search-overlay .header-search-container:focus-within {
+    box-shadow: none;
+}
+
+/* Dropdown de resultados del buscador */
+.jta-search .search-results-container {
+    left: auto;
+    right: 0;
+    width: min(420px, calc(100vw - 32px));
+    margin: 8px 0 0;
+    padding: 6px;
+    border: 1px solid var(--jta-line);
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 22px 55px -30px rgba(36, 26, 21, .45);
+    max-height: 440px;
+    overflow-y: auto;
+    z-index: 1100;
+}
+
+.jta-search .search-results-container .list-group-item {
+    padding: 10px 12px !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--jta-line) !important;
+    border-radius: 0 !important;
+    background: transparent;
+}
+
+.jta-search .search-results-container .list-group-item:last-child {
+    border-bottom: 0 !important;
+}
+
+.jta-search .search-results-container .list-group-item:hover {
+    background: #FAF6ED;
+}
+
+.jta-search .search-results-container .fw-semibold {
+    font-size: .9rem;
+    line-height: 1.3;
+    color: var(--jta-ink);
+}
+
+.jta-search .search-results-container .text-muted {
+    color: var(--jta-ink-soft) !important;
+}
+
+.jta-search .search-results-container .text-success {
+    color: var(--jta-red) !important;
+}
+
+.jta-search .search-results-container .list-group-item .d-flex.align-items-center.gap-2 {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+.jta-search .search-results-container .list-group-item .d-flex.gap-3.small {
+    margin-top: 2px;
+    gap: 12px !important;
+    font-size: .8rem;
 }
 
 .header-actions {
@@ -1517,33 +1586,6 @@ a:hover {
     align-items: center;
     gap: 18px;
     flex-wrap: wrap;
-}
-
-.jta-hero-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 28px;
-    border-radius: 999px;
-    background: var(--jta-red);
-    color: #fff;
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: .95rem;
-    text-decoration: none;
-    box-shadow: var(--shadow-glow-red);
-    transition: transform .2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow .2s cubic-bezier(0.16, 1, 0.3, 1), background-color .2s ease;
-}
-
-.jta-hero-cta:hover {
-    background: var(--jta-red-deep);
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px -6px rgba(123, 7, 13, 0.55);
-}
-
-.jta-hero-cta:active {
-    transform: scale(.97);
 }
 
 .jta-hero-rep {
@@ -4918,7 +4960,6 @@ a:hover {
                     <h1 class="jta-hero-title">Moda y artesanías<br><span>con identidad</span></h1>
                     <p class="jta-hero-sub">Diseños únicos, tradición que viste.</p>
                     <div class="jta-hero-actions">
-                        <a class="jta-hero-cta" href="#productos">Comprar ahora <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
                         <?php if ($repNivel && $repNivel['visible']): ?>
                             <span class="jta-hero-rep"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> <?= round((float)$negocio_data['reputacion_pct']) ?>% recomendado</span>
                         <?php endif; ?>
@@ -9040,10 +9081,335 @@ a:hover {
             }
         }
 
+        /* ===== Cierre editorial: historia de marca ===== */
+        .jta-story {
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            padding: clamp(68px, 8vw, 112px) 24px;
+            background: var(--jta-cream);
+            border-top: 1px solid var(--jta-line);
+        }
+
+        .jta-story::before {
+            content: '';
+            position: absolute;
+            top: -12%;
+            right: -120px;
+            width: 380px;
+            height: 124%;
+            background-image: url('assets/img/brand/pattern-jta.svg');
+            background-size: 150px 150px;
+            opacity: .08;
+            pointer-events: none;
+            -webkit-mask-image: linear-gradient(to left, #000, transparent);
+            mask-image: linear-gradient(to left, #000, transparent);
+        }
+
+        .jta-story-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 520px;
+            align-items: center;
+            gap: clamp(40px, 6vw, 80px);
+        }
+
+        .jta-story-copy {
+            max-width: 610px;
+        }
+
+        .jta-story-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin: 0 0 20px;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .24em;
+            text-transform: uppercase;
+            color: var(--jta-gold-deep);
+        }
+
+        .jta-story-eyebrow::before {
+            content: '';
+            width: 44px;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .jta-story-title {
+            margin: 0 0 22px;
+            font-family: var(--font-body);
+            font-size: clamp(2rem, 4.2vw, 3.35rem);
+            font-weight: 700;
+            line-height: 1.04;
+            letter-spacing: -.025em;
+            color: var(--jta-ink);
+        }
+
+        .jta-story-title span {
+            display: block;
+            color: var(--jta-red);
+        }
+
+        .jta-story-lead {
+            max-width: 56ch;
+            margin: 0 0 30px;
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--jta-ink-soft);
+        }
+
+        .jta-story-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px 24px;
+            margin-bottom: 38px;
+        }
+
+        .jta-story-wa {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid transparent;
+            color: var(--jta-ink);
+            font-size: .92rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: color .2s ease, border-color .2s ease;
+        }
+
+        .jta-story-wa i {
+            color: #25D366;
+            font-size: 1rem;
+        }
+
+        .jta-story-wa:hover {
+            color: var(--jta-red);
+            border-bottom-color: currentColor;
+            text-decoration: none;
+        }
+
+        .jta-story-facts {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin: 0;
+            padding: 26px 0 0;
+            border-top: 1px solid var(--jta-line);
+        }
+
+        .jta-story-facts li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .jta-story-facts i {
+            flex-shrink: 0;
+            margin-top: 2px;
+            font-size: 1.05rem;
+            color: var(--jta-gold-deep);
+        }
+
+        .jta-story-facts strong {
+            display: block;
+            font-size: .8rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--jta-ink);
+        }
+
+        .jta-story-facts span {
+            display: block;
+            margin-top: 3px;
+            font-size: .72rem;
+            line-height: 1.4;
+            color: var(--jta-ink-soft);
+        }
+
+        .jta-story-media {
+            position: relative;
+            width: 100%;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--jta-line);
+            border-radius: 28px;
+            background: var(--jta-cream-deep);
+            box-sizing: border-box;
+            min-height: 440px;
+            padding-top: 30px;
+        }
+
+        .jta-story-media::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('assets/img/brand/pattern-jta.svg');
+            background-size: 120px 120px;
+            opacity: .05;
+            pointer-events: none;
+        }
+
+        .jta-story-media::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(199, 152, 56, .65), transparent);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .jta-story-media .jta-tags {
+            position: relative;
+            left: 50%;
+            width: 600px;
+            height: 410px;
+            margin-top: 0;
+            transform: translateX(-50%);
+        }
+
+        /* El componente de etiquetas vive en jta-brand.css, pero esta portada
+           no carga ese archivo: sus reglas se replican aquí, acotadas. */
+        .jta-story-media .jta-tags canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            cursor: default;
+            border: 0;
+            outline: 0;
+            opacity: 0;
+            transition: opacity .45s cubic-bezier(.16, 1, .3, 1);
+        }
+
+        .jta-story-media .jta-tags.is-live canvas {
+            opacity: 1;
+        }
+
+        .jta-story-media .jta-tags canvas:active {
+            cursor: default;
+        }
+
+        .jta-story-media .jta-tags-fallback {
+            position: relative;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .jta-story-media .jta-tags.is-static .jta-tags-fallback {
+            opacity: 1;
+        }
+
+        .jta-story-media .jta-tags-fallback img {
+            position: absolute;
+            top: 0;
+            width: auto;
+            height: 86%;
+            object-fit: contain;
+            filter: drop-shadow(0 18px 30px rgba(36, 26, 21, .16));
+        }
+
+        .jta-story-media .jta-tags-fallback img:first-child {
+            right: 0;
+            left: auto;
+            transform: translateX(-20%);
+            z-index: 2;
+        }
+
+        .jta-story-media .jta-tags-fallback img:last-child {
+            right: 0;
+            left: auto;
+            transform: none;
+            z-index: 1;
+        }
+
+        .jta-story-media .jta-tags[data-tag-center] .jta-tags-fallback img:first-child {
+            left: 50%;
+            right: auto;
+            transform: translateX(-56%);
+        }
+
+        .jta-story-media .jta-tags[data-tag-center] .jta-tags-fallback img:last-child {
+            left: 50%;
+            right: auto;
+            transform: translateX(-33.5%);
+        }
+
+        .jta-story-media .jta-tags.is-live .jta-tags-fallback {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .jta-story {
+                padding: 60px 22px 68px;
+            }
+
+            .jta-story::before {
+                display: none;
+            }
+
+            .jta-story-inner {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .jta-story-copy {
+                max-width: 620px;
+                margin: 0 auto;
+            }
+
+            .jta-story-media {
+                width: 100%;
+                max-width: 520px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .jta-story {
+                padding: 52px 18px 60px;
+            }
+
+            .jta-story-title {
+                font-size: clamp(1.9rem, 9vw, 2.6rem);
+            }
+
+            .jta-story-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+
+            .jta-story-wa {
+                justify-content: center;
+                border-bottom: 0;
+            }
+
+            .jta-story-facts {
+                grid-template-columns: 1fr;
+                gap: 14px;
+                padding-top: 22px;
+            }
+
+            .jta-story-media {
+                border-radius: 20px;
+            }
+        }
+
         .minimal-footer {
             position: relative;
             z-index: 2;
-            margin-top: 44px;
             padding: 48px 0 22px;
             background: var(--jta-cream-deep);
             border-top: 1px solid var(--jta-line);
@@ -9199,7 +9565,50 @@ a:hover {
         ])));
     }
     if ($footerDir === '') $footerDir = 'Puerto Ayacucho, Amazonas';
+
+    // Cierre editorial: historia de marca.
     ?>
+
+    <section class="jta-story" id="historia" aria-labelledby="historia-title">
+        <div class="jta-story-inner">
+            <div class="jta-story-copy">
+                <p class="jta-story-eyebrow">Hecho a mano · Amazonas</p>
+                <h2 class="jta-story-title" id="historia-title">Detrás de cada pieza<br><span>hay una historia</span></h2>
+                <p class="jta-story-lead">Nacimos entre telares, colores y técnicas que pasan de generación en generación. Cada diseño de JTA se hace en pequeñas cantidades, con manos venezolanas y una identidad que no se repite.</p>
+
+                <div class="jta-story-actions">
+                    <a class="jta-story-wa" href="<?= htmlspecialchars($footerWaUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                        Hablar con nosotros
+                    </a>
+                </div>
+
+                <ul class="jta-story-facts">
+                    <li>
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                        <span><strong>Hecho en Amazonas</strong>Origen y tradición</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        <span><strong>Producción pequeña</strong>Piezas con detalle</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-truck" aria-hidden="true"></i>
+                        <span><strong>Envíos nacionales</strong>A todo el país</span>
+                    </li>
+                </ul>
+            </div>
+
+            <figure class="jta-story-media">
+                <div class="jta-tags" data-jta-tags data-tag-center data-tag-rope-gap="28" aria-hidden="true">
+                    <div class="jta-tags-fallback">
+                        <img src="assets/img/tag_1.webp" alt="" width="447" height="860" decoding="async">
+                        <img src="assets/img/tag_2.webp" alt="" width="376" height="860" decoding="async">
+                    </div>
+                </div>
+            </figure>
+        </div>
+    </section>
 
     <footer class="minimal-footer">
         <div class="minimal-footer-inner">
@@ -9521,6 +9930,10 @@ a:hover {
             });
         })();
     </script>
+
+    <!-- Etiquetas físicas del cierre editorial -->
+    <script src="assets/vendor/matter.min.js"></script>
+    <script src="assets/js/jta-tags.js"></script>
 </body>
 
 </html>

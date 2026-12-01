@@ -1,6 +1,11 @@
 <?php
 require_once('configuracion.php');
-require_once('session.php');
+require_once('session.php');
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'catalogo', 'crear');
+
 require_once(__DIR__ . '/../iseller_store/core/imagenes.php');
 header('Content-Type: application/json');
 
@@ -27,7 +32,27 @@ if (empty($nombre)) {
   exit;
 }
 
-
+// Unicidad del código de barras del producto dentro del negocio.
+// 'ND' es el valor histórico para "sin código" y no se valida.
+$c_barras = trim((string) $c_barras);
+if ($c_barras !== '' && strcasecmp($c_barras, 'ND') !== 0) {
+  $stmtDup = $conexion->prepare(
+    "SELECT 1 AS existe FROM productos WHERE bss_id = ? AND codigo_barras = ?
+     UNION ALL
+     SELECT 1 AS existe FROM producto_variaciones WHERE bss_id = ? AND codigo_barras = ?
+     LIMIT 1"
+  );
+  if ($stmtDup) {
+    $stmtDup->bind_param('isis', $bss_id, $c_barras, $bss_id, $c_barras);
+    $stmtDup->execute();
+    $duplicado = $stmtDup->get_result()->num_rows > 0;
+    $stmtDup->close();
+    if ($duplicado) {
+      echo json_encode(['tipo' => 'error', 'mensaje' => 'El código de barras ya está en uso en este negocio.']);
+      exit;
+    }
+  }
+}
 
 $conexion->begin_transaction();
 
@@ -106,6 +131,7 @@ try {
 
     $totalVariaciones = max(count((array)$tallas), count((array)$colores), count((array)$codigosVariacion));
     $vistas = [];
+    $vistasCodigo = [];
     for ($i = 0; $i < $totalVariaciones; $i++) {
       $talla = mb_substr(trim((string)($tallas[$i] ?? '')), 0, 50);
       $color = mb_substr(trim((string)($colores[$i] ?? '')), 0, 50);
@@ -116,6 +142,32 @@ try {
       $clave = mb_strtolower($talla) . '|' . mb_strtolower($color);
       if (isset($vistas[$clave])) continue;
       $vistas[$clave] = true;
+
+      if ($codigoVariacion !== '') {
+        if ($codigoVariacion === $c_barras) {
+          throw new Exception('Una variación no puede repetir el código de barras del producto.');
+        }
+        if (isset($vistasCodigo[mb_strtolower($codigoVariacion)])) {
+          throw new Exception('Hay variaciones con el mismo código de barras.');
+        }
+        $vistasCodigo[mb_strtolower($codigoVariacion)] = true;
+
+        $stmtDupV = $conexion->prepare(
+          "SELECT 1 AS existe FROM producto_variaciones WHERE bss_id = ? AND codigo_barras = ?
+           UNION ALL
+           SELECT 1 AS existe FROM productos WHERE bss_id = ? AND codigo_barras = ?
+           LIMIT 1"
+        );
+        if ($stmtDupV) {
+          $stmtDupV->bind_param('isis', $bss_id, $codigoVariacion, $bss_id, $codigoVariacion);
+          $stmtDupV->execute();
+          $duplicadoV = $stmtDupV->get_result()->num_rows > 0;
+          $stmtDupV->close();
+          if ($duplicadoV) {
+            throw new Exception('El código de barras ' . $codigoVariacion . ' ya está en uso en este negocio.');
+          }
+        }
+      }
 
       // Foto propia de la variación: se valida, recodifica a WebP y se guarda junto a la del producto.
       $fotoVal = null;

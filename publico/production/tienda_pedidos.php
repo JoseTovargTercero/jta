@@ -1081,123 +1081,6 @@ $stmtRep->close();
             }
         }
 
-        /* ---- Modal Asignar transportista (SweetAlert2) ---- */
-        .swal-transp-popup {
-            background: var(--dash-card, #FFFFFF) !important;
-            border: 1px solid var(--dash-border, #E7DFD2) !important;
-            border-radius: 16px !important;
-            color: var(--dash-text, #241A15) !important;
-            padding: 24px !important;
-        }
-
-        .swal-transp-title {
-            color: var(--dash-text, #241A15) !important;
-            font-size: 1.1rem !important;
-            font-weight: 700 !important;
-        }
-
-        .swal-transp-html {
-            margin: 14px 0 0 !important;
-            padding: 0 !important;
-        }
-
-        .transp-order-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border: 1px solid var(--dash-border, #E7DFD2);
-            background: rgba(163, 10, 18, 0.05);
-            border-radius: 10px;
-            margin-bottom: 16px;
-            text-align: left;
-        }
-
-        .transp-order-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(163, 10, 18, 0.12);
-            color: var(--dash-mint, #A30A12);
-            font-size: 1.1rem;
-            flex-shrink: 0;
-        }
-
-        .transp-order-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--dash-text, #241A15);
-        }
-
-        .transp-order-sub {
-            font-size: 0.75rem;
-            color: var(--dash-text-muted, #6A5A4C);
-            margin-top: 2px;
-        }
-
-        .transp-field-label {
-            display: block;
-            text-align: left;
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--dash-text-muted, #6A5A4C);
-            margin-bottom: 6px;
-        }
-
-        .swal-transp-select {
-            width: 100% !important;
-            display: flex !important;
-            background: var(--dash-bg, #FAF6ED) !important;
-            border: 1px solid var(--dash-border, #E7DFD2) !important;
-            color: var(--dash-text, #241A15) !important;
-            border-radius: 8px !important;
-            padding: 10px 12px !important;
-            font-size: 0.85rem !important;
-            margin: 0 !important;
-            box-shadow: none !important;
-        }
-
-        .swal-transp-select:focus {
-            border-color: var(--dash-mint, #A30A12) !important;
-            box-shadow: 0 0 0 3px rgba(163, 10, 18, 0.12) !important;
-        }
-
-        .transp-hint-modal {
-            display: flex;
-            align-items: flex-start;
-            gap: 7px;
-            margin: 12px 0 0;
-            text-align: left;
-            font-size: 0.74rem;
-            line-height: 1.45;
-            color: var(--dash-text-muted, #6A5A4C);
-        }
-
-        .transp-hint-modal i {
-            color: var(--dash-mint, #A30A12);
-            margin-top: 1px;
-        }
-
-        .swal-transp-confirm {
-            background: var(--dash-mint, #A30A12) !important;
-            color: #000 !important;
-            font-weight: 700 !important;
-            border-radius: 8px !important;
-            padding: 9px 20px !important;
-        }
-
-        .swal-transp-cancel {
-            background: transparent !important;
-            border: 1px solid var(--dash-border, #E7DFD2) !important;
-            color: var(--dash-text-muted, #6A5A4C) !important;
-            border-radius: 8px !important;
-            padding: 9px 20px !important;
-        }
     </style>
 </head>
 
@@ -1212,9 +1095,6 @@ $stmtRep->close();
                     <div class="pedidos-header">
                         <h2><i class="bi bi-box-seam"></i> Pedidos de Tienda Virtual</h2>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <a href="tienda_transportistas.php" class="btn btn-outline-secondary">
-                                <i class="bi bi-person-badge"></i> Mis transportistas
-                            </a>
                             <button class="btn btn-outline-secondary" onclick="cargarPedidos()">
                                 <i class="bi bi-arrow-clockwise"></i> Actualizar
                             </button>
@@ -1274,13 +1154,6 @@ $stmtRep->close();
                             <div class="stat-info">
                                 <div class="stat-num" id="stat-preparacion">0</div>
                                 <div class="stat-label">En preparación</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon assigned"><i class="bi bi-person-check"></i></div>
-                            <div class="stat-info">
-                                <div class="stat-num" id="stat-asignados">0</div>
-                                <div class="stat-label">Transportista asignado</div>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -1381,26 +1254,6 @@ $stmtRep->close();
                             <div id="status-actions" class="mt-3"></div>
                         </div>
 
-                        <div id="transportista-box" class="detail-section text-center mt-3 pt-3 mb-3" style="display:none;">
-                            <h5>Transportista</h5>
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--dash-border);border-radius:10px;background:rgba(163, 10, 18,.04);text-align:left;">
-                                <div style="display:flex;align-items:center;gap:10px;">
-                                    <i class="bi bi-truck" style="color:var(--dash-mint);font-size:1.1rem;"></i>
-                                    <div>
-                                        <div id="det-transportista" style="font-weight:600;font-size:.86rem;"></div>
-                                        <div id="det-transportista-estado" style="font-size:.72rem;color:var(--dash-text-muted);"></div>
-                                    </div>
-                                </div>
-                                <div style="display:flex;gap:6px;align-items:center;">
-                                    <button id="btn-notificar-transportista" type="button" class="btn btn-outline-success btn-sm" onclick="reenviarNotificacion()" style="display:none;" title="Reenviar notificación a la app">
-                                        <i class="bi bi-bell"></i> Notificar
-                                    </button>
-                                    <button id="btn-cambiar-transportista" type="button" class="btn btn-outline-success btn-sm" onclick="cambiarTransportista()" style="display:none;">
-                                        <i class="bi bi-arrow-repeat"></i> Cambiar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="modal-tab-content" id="tab-pago">
@@ -1473,7 +1326,6 @@ $stmtRep->close();
         var ordenActual = null;
         var ordenActualTipo = '';
         var ordenStatus = 0;
-        var ordenTransportistaId = 0;
         var orderMap = null;
         var orderMarker = null;
 
@@ -1557,17 +1409,14 @@ $stmtRep->close();
                 3: 'Enviado',
                 4: 'Entregado',
                 5: 'Rechazado',
-                6: 'Transportista asignado'
+                6: 'Enviado'
             };
             // Solo vista: retiro en tienda muestra "Confirmado" en lugar de "Enviado"
             if (status === 3 && tipoEntrega === 'retiro_tienda') return 'Confirmado';
             return map[status] || 'Pendiente';
         }
 
-        function getStatusBadge(status, tipoEntrega, esperando) {
-            if (esperando) {
-                return '<span class="badge-status status-esperando">Esperando transportista</span>';
-            }
+        function getStatusBadge(status, tipoEntrega) {
             return '<span class="badge-status status-' + status + '">' + getStatusText(status, tipoEntrega) + '</span>';
         }
 
@@ -1597,8 +1446,7 @@ $stmtRep->close();
                         1: 0,
                         2: 0,
                         3: 0,
-                        4: 0,
-                        6: 0
+                        4: 0
                     };
                     (data.data || []).forEach(function(o) {
                         var s = parseInt(o.status);
@@ -1619,7 +1467,7 @@ $stmtRep->close();
                             o.cliente_telefono || '—',
                             entrega,
                             '$' + trunc2(o.total_price),
-                            getStatusBadge(o.status, o.tipo_entrega, o.transportista_estado === 'esperando'),
+                            getStatusBadge(o.status, o.tipo_entrega),
                             btns
                         ];
                         // Cerradas: entregadas (4) y rechazadas (5)
@@ -1629,7 +1477,6 @@ $stmtRep->close();
                     tablaEntregadas.clear().rows.add(filasEntregadas).draw();
                     $('#stat-pendientes').text(counts[1]);
                     $('#stat-preparacion').text(counts[2]);
-                    $('#stat-asignados').text(counts[6]);
                     $('#stat-enviados').text(counts[3]);
                     $('#stat-entregados').text(counts[4]);
                 })
@@ -1655,37 +1502,13 @@ $stmtRep->close();
                     // Header
                     $('#det-id').text(o.id);
                     $('#det-fecha').text(o.created);
-                    $('#det-status-header').html(getStatusBadge(o.status, o.tipo_entrega, o.transportista_estado === 'esperando'));
+                    $('#det-status-header').html(getStatusBadge(o.status, o.tipo_entrega));
 
                     // Cliente tab
                     $('#det-cliente').text(o.cliente_nombre || o.cliente || 'N/A');
                     $('#det-telefono').text(o.cliente_telefono || 'N/A');
                     $('#det-email').text(o.cliente_email || 'N/A');
                     renderStatusStepper(o);
-
-                    // Transportista (delivery enviado, entregado o esperando)
-                    var esDelivery = (o.tipo_entrega === 'delivery');
-                    var estadoNum = parseInt(o.status);
-                    var estadoTp = String(o.transportista_estado || '');
-                    var tpBox = document.getElementById('transportista-box');
-                    ordenTransportistaId = parseInt(o.transportista_id || 0);
-                    if (esDelivery && (estadoNum === 6 || estadoNum === 3 || estadoNum === 4 || estadoTp === 'esperando')) {
-                        tpBox.style.display = '';
-                        document.getElementById('det-transportista').textContent = o.transportista_nombre
-                            || (estadoTp === 'esperando' ? 'Esperando transportista' : 'Sin transportista asignado');
-                        var etiquetaTp = estadoTp === 'esperando' ? 'Esperando transportista' : estadoTp;
-                        document.getElementById('det-transportista-estado').textContent =
-                            etiquetaTp ? ('Servicio: ' + etiquetaTp) : '';
-                        var btnTp = document.getElementById('btn-cambiar-transportista');
-                        btnTp.style.display = (estadoNum === 6 || estadoNum === 3) ? 'inline-flex' : 'none';
-                        btnTp.innerHTML = ordenTransportistaId
-                            ? '<i class="bi bi-arrow-repeat"></i> Cambiar'
-                            : '<i class="bi bi-truck"></i> Asignar';
-                        document.getElementById('btn-notificar-transportista').style.display =
-                            ((estadoNum === 6 || estadoNum === 3) && ordenTransportistaId) ? 'inline-flex' : 'none';
-                    } else {
-                        tpBox.style.display = 'none';
-                    }
 
                     // Pago tab
                     var tipoPagoId = parseInt(o.tipoPago);
@@ -1920,48 +1743,16 @@ $stmtRep->close();
                 1: 'Pendiente',
                 2: 'En preparación',
                 3: tipoEntrega === 'retiro_tienda' ? 'Confirmado' : 'Enviado',
-                4: 'Entregado',
-                6: 'Transportista asignado'
+                4: 'Entregado'
             };
         }
 
-        // Siguiente estado real del pedido: delivery pasa por 6 antes de 3.
+        // Delivery y retiro comparten el flujo: 1 → 2 → 3 → 4.
         function siguienteEstado() {
             if (ordenStatus === 1) return 2;
-            if (ordenStatus === 2) return ordenActualTipo === 'delivery' ? 6 : 3;
-            if (ordenStatus === 6 && ordenActualTipo === 'delivery') return 3;
+            if (ordenStatus === 2) return 3;
             if (ordenStatus === 3) return 4;
             return null;
-        }
-
-        function escaparHtml(texto) {
-            return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        function textoEspera(minutos) {
-            minutos = parseInt(minutos || 0);
-            if (minutos < 1) return 'desde hace menos de 1 minuto';
-            if (minutos < 60) return 'desde hace ' + minutos + (minutos === 1 ? ' minuto' : ' minutos');
-            var horas = Math.floor(minutos / 60);
-            var resto = minutos % 60;
-            return 'desde hace ' + horas + ' h' + (resto ? ' ' + resto + ' min' : '');
-        }
-
-        function bloqueEspera(o) {
-            return '<div class="status-waiting">' +
-                '<div class="waiting-title"><i class="bi bi-hourglass-split"></i> Esperando transportista</div>' +
-                '<div class="waiting-time">' + textoEspera(o.transportista_minutos) + '</div>' +
-                '<div class="waiting-actions">' +
-                '<button class="btn btn-success" onclick="asignarEsperando()"><i class="bi bi-person-check"></i> Asignar transportista</button>' +
-                '<button class="btn btn-outline-success" onclick="solicitarTransportista(true)"><i class="bi bi-bell"></i> Solicitar de nuevo</button>' +
-                '<button class="btn btn-outline-danger" onclick="rechazarEstado()"><i class="bi bi-x-lg"></i> Rechazar pedido</button>' +
-                '</div></div>';
-        }
-
-        function asignarEsperando() {
-            elegirTransportista(function(id) {
-                enviarEstado(6, null, id);
-            });
         }
 
         function renderStatusStepper(o) {
@@ -1969,7 +1760,7 @@ $stmtRep->close();
             var actual = parseInt(o.status);
             ordenStatus = actual;
             var esRechazado = actual === 5;
-            var flujo = o.tipo_entrega === 'delivery' ? [1, 2, 6, 3, 4] : [1, 2, 3, 4];
+            var flujo = [1, 2, 3, 4];
             var idxActual = flujo.indexOf(actual);
 
             var steps = '';
@@ -1992,17 +1783,14 @@ $stmtRep->close();
                 : null;
 
             var actions = '';
-            var esperando = (String(o.transportista_estado || '') === 'esperando');
             if (esRechazado) {
                 actions = '<div class="status-done-msg rejected"><i class="bi bi-x-circle"></i> Pedido rechazado</div>';
-            } else if (esperando) {
-                actions = bloqueEspera(o);
             } else if (actual === 4) {
                 actions = '<div class="status-done-msg"><i class="bi bi-check-circle"></i> Pedido entregado</div>';
             } else if (!siguiente) {
                 actions = '';
             } else {
-                var accion = siguiente === 6 ? 'Gestionar entrega' : 'Marcar como ' + labels[siguiente];
+                var accion = 'Marcar como ' + labels[siguiente];
                 actions = '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
                     '<button class="btn btn-success" onclick="avanzarEstado()">' + accion + ' <i class="bi bi-arrow-right"></i></button>' +
                     '<button class="btn btn-outline-danger" onclick="rechazarEstado()"><i class="bi bi-x-lg"></i> Rechazar pedido</button>' +
@@ -2011,25 +1799,13 @@ $stmtRep->close();
             document.getElementById('status-actions').innerHTML = actions;
         }
 
-        // Avisa si el pedido quedó guardado pero el push al transportista falló.
-        function avisarPush(data) {
-            if (!data || !data.push || data.push.ok !== false) return;
-            Swal.fire({
-                icon: 'warning',
-                title: 'Pedido guardado, notificación no enviada',
-                text: data.push.msg || 'Revisa la configuración de notificaciones.',
-                confirmButtonColor: '#A30A12'
-            });
-        }
-
-        function enviarEstado(status, confirmMsg, transportistaId) {
+        function enviarEstado(status, confirmMsg) {
             if (confirmMsg && !confirm(confirmMsg)) return;
             if (!ordenActual) return;
             var fd = new FormData();
             fd.append('action', 'cambiar_estado');
             fd.append('id', ordenActual);
             fd.append('status', status);
-            if (transportistaId) fd.append('transportista_id', transportistaId);
 
             fetch('db/tienda_pedidos_api.php', {
                     method: 'POST',
@@ -2042,14 +1818,11 @@ $stmtRep->close();
                     if (data.ok) {
                         cargarPedidos();
                         verDetalle(ordenActual);
-                        avisarPush(data);
                     } else {
                         alert('Error: ' + data.msg);
                     }
                 })
                 .catch(function() {
-                    // El pedido pudo guardarse aunque la conexión se corte
-                    // mientras el servidor intenta enviar el push.
                     alert('La conexión con el servidor se interrumpió. Actualiza los pedidos para ver si el cambio se guardó.');
                 });
         }
@@ -2057,272 +1830,8 @@ $stmtRep->close();
         function avanzarEstado() {
             var siguiente = siguienteEstado();
             if (!siguiente) return;
-            if (siguiente === 6) {
-                gestionarEntrega();
-                return;
-            }
             enviarEstado(siguiente);
         }
-
-        // Paso 3 del delivery: asignar a mano o solicitar a todos los transportistas.
-        function gestionarEntrega() {
-            Swal.fire({
-                title: 'Gestionar entrega',
-                html: '<p style="margin:0;font-size:13px;color:#6A5A4C;">' +
-                    'Elige cómo asignar este delivery.</p>',
-                showDenyButton: true,
-                showCancelButton: true,
-                confirmButtonText: 'Asignar transportista',
-                denyButtonText: 'Solicitar transportista',
-                cancelButtonText: 'Cancelar',
-                confirmButtonColor: '#049fa5',
-                denyButtonColor: '#A30A12'
-            }).then(function(r) {
-                if (r.isConfirmed) {
-                    elegirTransportista(function(id) {
-                        enviarEstado(6, null, id);
-                    });
-                } else if (r.isDenied) {
-                    solicitarTransportista();
-                }
-            });
-        }
-
-        function solicitarTransportista(reenvio) {
-            if (!ordenActual) return;
-            var fd = new FormData();
-            fd.append('action', 'solicitar_transportista');
-            fd.append('id', ordenActual);
-
-            fetch('db/tienda_pedidos_api.php', {
-                    method: 'POST',
-                    body: fd
-                })
-                .then(function(res) { return res.json(); })
-                .then(function(data) {
-                    if (!data.ok) {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'No se pudo solicitar',
-                            text: data.msg || 'Inténtalo de nuevo.',
-                            confirmButtonColor: '#A30A12'
-                        });
-                        return;
-                    }
-                    cargarPedidos();
-                    verDetalle(ordenActual);
-                    if (data.total === 0) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Solicitud creada',
-                            text: data.msg,
-                            confirmButtonColor: '#A30A12'
-                        });
-                        return;
-                    }
-                    var errores = data.errores || [];
-                    var base = (reenvio ? 'Se reenvió a ' : 'Se notificó a ') + data.enviados +
-                        ' de ' + data.total + ' transportista(s). El primero que acepte queda asignado.';
-                    var html = escaparHtml(base);
-                    if (errores.length) {
-                        html += '<div style="margin-top:10px;font-size:12px;color:#f5b45b;text-align:left;">' +
-                            errores.slice(0, 6).map(function(e) { return '• ' + escaparHtml(e); }).join('<br>') +
-                            '</div>';
-                    }
-                    Swal.fire({
-                        icon: errores.length ? 'warning' : 'success',
-                        title: reenvio ? 'Notificaciones reenviadas' : 'Solicitud enviada',
-                        html: html,
-                        confirmButtonColor: '#A30A12'
-                    });
-                })
-                .catch(function() {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Sin conexión',
-                        text: 'No se pudo enviar la solicitud. Inténtalo de nuevo.',
-                        confirmButtonColor: '#A30A12'
-                    });
-                });
-        }
-
-        function elegirTransportista(alConfirmar, opciones) {
-            opciones = opciones || {};
-            fetch('db/tienda_transportistas_api.php?action=listar')
-                .then(function(res) {
-                    return res.json();
-                })
-                .then(function(data) {
-                    if (!data.ok) {
-                        Swal.fire('Error', data.msg || 'No se pudo cargar la lista', 'error');
-                        return;
-                    }
-                    if (!data.data || !data.data.length) {
-                        Swal.fire({
-                            icon: 'info',
-                            title: 'Sin transportistas',
-                            html: '<p style="margin:0;font-size:13px;color:#6A5A4C;">Agrega transportistas a tu tienda para poder asignar deliveries.</p>',
-                            showCancelButton: true,
-                            confirmButtonText: 'Ir a Mis transportistas',
-                            cancelButtonText: 'Cerrar',
-                            background: '#FFFFFF',
-                            color: '#241A15',
-                            confirmButtonColor: '#A30A12'
-                        }).then(function(res) {
-                            if (res.isConfirmed) {
-                                window.location.href = 'tienda_transportistas.php';
-                            }
-                        });
-                        return;
-                    }
-
-                    var actual = parseInt(opciones.actual || 0);
-                    var opcionesHtml = data.data.map(function(t) {
-                        var extra = [];
-                        if (t.cedula) extra.push('C.I. ' + escaparHtml(t.cedula));
-                        if (t.telefono) extra.push(escaparHtml(t.telefono));
-                        var selected = (parseInt(t.id) === actual) ? ' selected' : '';
-                        return '<option value="' + parseInt(t.id) + '"' + selected + '>' + escaparHtml(t.nombre) +
-                            (extra.length ? ' — ' + extra.join(' · ') : '') + '</option>';
-                    }).join('');
-
-                    Swal.fire({
-                        title: opciones.titulo || 'Asignar transportista',
-                        html: '<div class="transp-order-card">' +
-                            '<div class="transp-order-icon"><i class="bi bi-truck"></i></div>' +
-                            '<div><div class="transp-order-title">Pedido #' + parseInt(ordenActual) + '</div>' +
-                            '<div class="transp-order-sub">' + (opciones.subtitulo || 'Delivery · se notificará al transportista') + '</div></div>' +
-                            '</div>' +
-                            '<label class="transp-field-label" for="swal-transportista">Transportista</label>' +
-                            '<select id="swal-transportista" class="swal-transp-select">' + opcionesHtml + '</select>' +
-                            '<p class="transp-hint-modal"><i class="bi bi-info-circle"></i> ' +
-                            (opciones.hint || 'El transportista recibirá la dirección y el teléfono del cliente en su app.') + '</p>',
-                        showCancelButton: true,
-                        confirmButtonText: opciones.boton || '<i class="bi bi-send"></i> Asignar y enviar',
-                        cancelButtonText: 'Cancelar',
-                        focusConfirm: false,
-                        customClass: {
-                            popup: 'swal-transp-popup',
-                            title: 'swal-transp-title',
-                            htmlContainer: 'swal-transp-html',
-                            confirmButton: 'swal-transp-confirm',
-                            cancelButton: 'swal-transp-cancel'
-                        },
-                        preConfirm: function() {
-                            var id = document.getElementById('swal-transportista').value;
-                            if (!id) {
-                                Swal.showValidationMessage('Selecciona un transportista');
-                                return false;
-                            }
-                            return id;
-                        }
-                    }).then(function(res) {
-                        if (res.isConfirmed && res.value) {
-                            alConfirmar(res.value);
-                        }
-                    });
-                })
-                .catch(function() {
-                    Swal.fire('Error', 'Error de conexión', 'error');
-                });
-        }
-
-        function cambiarTransportista() {
-            var asignando = !ordenTransportistaId;
-            elegirTransportista(function(id) {
-                var fd = new FormData();
-                fd.append('action', 'cambiar_transportista');
-                fd.append('id', ordenActual);
-                fd.append('transportista_id', id);
-
-                fetch('db/tienda_pedidos_api.php', {
-                        method: 'POST',
-                        body: fd
-                    })
-                    .then(function(res) {
-                        return res.json();
-                    })
-                    .then(function(data) {
-                        if (!data.ok) {
-                            alert('Error: ' + data.msg);
-                            return;
-                        }
-                        cargarPedidos();
-                        verDetalle(ordenActual);
-                        avisarPush(data);
-                    })
-                    .catch(function() {
-                        alert('Error de conexión');
-                    });
-            }, {
-                titulo: asignando ? 'Asignar transportista' : 'Cambiar transportista',
-                boton: asignando ? '<i class="bi bi-send"></i> Asignar' : '<i class="bi bi-check2"></i> Guardar cambio',
-                actual: ordenTransportistaId,
-                subtitulo: 'Delivery · el nuevo transportista recibirá el pedido',
-                hint: 'El nuevo transportista recibirá la dirección y el teléfono del cliente en su app.'
-            });
-        }
-
-        function reenviarNotificacion() {
-            if (!ordenActual) return;
-            var btn = document.getElementById('btn-notificar-transportista');
-            var textoOriginal = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
-
-            var fd = new FormData();
-            fd.append('action', 'notificar_transportista');
-            fd.append('id', ordenActual);
-
-            fetch('db/tienda_pedidos_api.php', {
-                    method: 'POST',
-                    body: fd
-                })
-                .then(function(res) {
-                    return res.json();
-                })
-                .then(function(data) {
-                    btn.disabled = false;
-                    btn.innerHTML = textoOriginal;
-                    if (!data.ok) {
-                        Swal.fire('Error', data.msg || 'No se pudo notificar', 'error');
-                        return;
-                    }
-                    if (data.push && data.push.ok) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Notificación enviada',
-                            text: 'El transportista recibió el aviso en su app.',
-                            confirmButtonColor: '#A30A12'
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Notificación no enviada',
-                            text: (data.push && data.push.msg) || 'Revisa la configuración de notificaciones.',
-                            confirmButtonColor: '#A30A12'
-                        });
-                    }
-                })
-                .catch(function() {
-                    btn.disabled = false;
-                    btn.innerHTML = textoOriginal;
-                    Swal.fire('Error', 'Error de conexión', 'error');
-                });
-        }
-
-        function escaparHtml(texto) {
-            return String(texto == null ? '' : texto).replace(/[&<>"']/g, function(c) {
-                return {
-                    '&': '&amp;',
-                    '<': '&lt;',
-                    '>': '&gt;',
-                    '"': '&quot;',
-                    "'": '&#39;'
-                } [c];
-            });
-        }
-
         function rechazarEstado() {
             enviarEstado(5, '¿Rechazar este pedido? El cliente será notificado.');
         }

@@ -115,22 +115,57 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
-// Secciones: un clic deja el menu abierto y un clic fuera lo cierra (escritorio)
+// Secciones del menú: desplegables (acordeón, uno abierto a la vez)
 document.addEventListener("DOMContentLoaded", function () {
   var navbar = document.getElementById("navbar");
   if (!navbar) return;
 
-  navbar.querySelectorAll(".navbar-section-head").forEach(function (head) {
-    head.addEventListener("click", function () {
-      if (window.innerWidth <= 992) return; // en movil lo controla el boton
-      navbar.classList.toggle("open");
+  var sections = Array.prototype.slice.call(navbar.querySelectorAll(".navbar-section"));
+
+  function setExpanded(section, open) {
+    var head = section.querySelector(".navbar-section-head");
+    section.classList.toggle("open", open);
+    if (head) {
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
+
+  sections.forEach(function (section) {
+    var head = section.querySelector(".navbar-section-head");
+    if (!head) return;
+
+    head.setAttribute("role", "button");
+    head.setAttribute("tabindex", "0");
+    head.setAttribute("aria-expanded", "false");
+
+    function toggle() {
+      var willOpen = !section.classList.contains("open");
+
+      // Cerrar las demás secciones abiertas
+      sections.forEach(function (other) {
+        if (other !== section) setExpanded(other, false);
+      });
+
+      setExpanded(section, willOpen);
+    }
+
+    head.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+
+    head.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        toggle();
+      }
     });
   });
 
-  document.addEventListener("click", function (e) {
-    if (window.innerWidth <= 992) return; // en movil ya lo cierra el handler del boton
-    if (navbar.classList.contains("open") && !navbar.contains(e.target)) {
-      navbar.classList.remove("open");
-    }
+  // Abrir automáticamente la sección que contiene la página actual
+  navbar.querySelectorAll(".navbar-section-items a.active").forEach(function (link) {
+    var section = link.closest(".navbar-section");
+    if (section) setExpanded(section, true);
   });
 });

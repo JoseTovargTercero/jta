@@ -847,7 +847,7 @@ if (!$tienda || !$tienda['tiene_tienda_virtual']) {
                 3: 'Enviado',
                 4: 'Entregado',
                 5: 'Rechazado',
-                6: 'Transportista asignado'
+                6: 'Enviado'
             };
             return map[status] || 'Pendiente';
         }

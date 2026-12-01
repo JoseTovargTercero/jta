@@ -51,3 +51,15 @@ Un solo gesto: la entrada del héroe (`jta-rise`, 700ms, ease-out exponencial). 
 - La marca manda: nada de verdes de iSeller ni grises fríos en superficies públicas.
 - Sin degradados de texto, sin halos de color, sin sombras duras.
 - En pantalla angosta: navegación oculta, solo buscar, cuenta y carrito; categorías en 3 o 2 columnas; héroe en una columna.
+
+## Panel de administración (`publico/production`)
+
+El panel interno usa un tema propio inspirado en **DropX Admin** y se implementa en `publico/build/css/jta-pos.css` (se carga después del tema base y antes de los estilos de cada página).
+
+- **Tipografía**: Geist (archivos en `publico/build/fonts/jta/`).
+- **Paleta**: fondo `#f9fafb`, superficie `#ffffff`, borde `#e5e7eb`, texto `#111827`, secundario `#6b7280`, acento `#6366f1`.
+- **Semánticos**: éxito `#10b981`, aviso `#f59e0b`, peligro `#ef4444`, info `#3b82f6`.
+- **Tarjetas**: radio 12px, borde de 1px y sombra `0 1px 3px rgba(0,0,0,.05)`.
+- **Controles**: radio 8px, altura mínima 36px, foco con anillo indigo.
+- **Menú lateral**: 252px fijo en escritorio, blanco, sección en mayúsculas de 10.5px y elemento activo indigo; las secciones se abren como desplegables (acordeón, una a la vez) y la sección de la página actual arranca abierta. En móvil entra como capa.
+- Los tokens `--jta-*` y `--dash-*` se remapean al tema claro dentro del panel; la tienda pública conserva la paleta JTA.

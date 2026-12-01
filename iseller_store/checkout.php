@@ -14,6 +14,7 @@ require_once('core/venezuela_geo.php');
 require_once('core/_calculadrora_precios.php');
 require_once('core/reglas_producto.php');
 require_once('core/combos.php');
+require_once('../configurar/stock_ventas.php');
 require_once('../configurar/_canal.php');
 require_once('../publico/production/includes/notificaciones.php');
 require_once('core/notificaciones_admin.php');
@@ -708,6 +709,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     echo json_encode(['success' => false, 'message' => 'No hay stock suficiente de «' . $nombreIt . '» para completar el pedido']);
                     exit;
                 }
+
+                venta_kardex_stock_id(
+                    $conexion_store,
+                    (int) $bss_id,
+                    (int) $it['sucursal'],
+                    $idStockMayor,
+                    -$descontar,
+                    'VENTA',
+                    [
+                        'referencia_tipo' => 'tienda_orden',
+                        'notas' => 'Checkout web (al mayor)',
+                    ]
+                );
                 continue;
             }
 
@@ -723,6 +737,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 echo json_encode(['success' => false, 'message' => 'No hay stock suficiente de «' . $nombreIt . '» para completar el pedido']);
                 exit;
             }
+
+            venta_kardex_delta(
+                $conexion_store,
+                (int) $bss_id,
+                $sidStock,
+                $pidStock,
+                -$qtyStock,
+                'VENTA',
+                [
+                    'referencia_tipo' => 'tienda_orden',
+                    'notas' => 'Checkout web',
+                ]
+            );
         }
         $stmtStock->close();
         $stmtStockMayor->close();

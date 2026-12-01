@@ -1,7 +1,13 @@
 <?php
 require_once('configuracion.php');
-require_once('session.php');
+require_once('session.php');
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'ventas', 'eliminar');
+
 require_once('_canal.php');
+require_once(__DIR__ . '/stock_ventas.php');
 
 $orderId = $_POST['id'];
 
@@ -78,6 +84,21 @@ try {
                     $stmtUpdH->bind_param("sii", $nuevoStockH, $idHijo, $id_sucursal);
                     $stmtUpdH->execute();
                     $stmtUpdH->close();
+
+                    venta_kardex_registrar(
+                        $conexion,
+                        (int) $bss_id,
+                        (int) $id_sucursal,
+                        $idHijo,
+                        (float) $prodH['stock'],
+                        $nuevoStockH,
+                        'DEVOLUCION',
+                        [
+                            'referencia_tipo' => 'orden',
+                            'referencia_id' => (int) $orderId,
+                            'notas' => 'Anulación POS (combo)',
+                        ]
+                    );
                 }
                 $stmtProdHijo->close();
             }
@@ -108,12 +129,40 @@ try {
                 $stmtUpdMayor->bind_param("diii", $cantDevolver, $idStock, $id_sucursal, $bss_id);
                 $stmtUpdMayor->execute();
                 $stmtUpdMayor->close();
+
+                venta_kardex_stock_id(
+                    $conexion,
+                    (int) $bss_id,
+                    (int) $id_sucursal,
+                    $idStock,
+                    $cantDevolver,
+                    'DEVOLUCION',
+                    [
+                        'referencia_tipo' => 'orden',
+                        'referencia_id' => (int) $orderId,
+                        'notas' => 'Anulación POS (al mayor)',
+                    ]
+                );
             }
         } else {
             $stmtUpdateStock = $conexion->prepare("UPDATE stock SET stock = stock + ? WHERE id_producto = ? AND id_sucursal = ? AND bss_id = ?");
             $stmtUpdateStock->bind_param("diii", $cantidad, $productId, $id_sucursal, $bss_id);
             $stmtUpdateStock->execute();
             $stmtUpdateStock->close();
+
+            venta_kardex_delta(
+                $conexion,
+                (int) $bss_id,
+                (int) $id_sucursal,
+                (int) $productId,
+                (float) $cantidad,
+                'DEVOLUCION',
+                [
+                    'referencia_tipo' => 'orden',
+                    'referencia_id' => (int) $orderId,
+                    'notas' => 'Anulación POS',
+                ]
+            );
         }
     }
 

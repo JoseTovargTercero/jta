@@ -22,6 +22,7 @@ require_once __DIR__ . '/../../core/api_v1.php';
 require_once __DIR__ . '/../../core/notificaciones_admin.php';
 require_once __DIR__ . '/../../core/reglas_producto.php';
 require_once __DIR__ . '/../../core/combos.php';
+require_once __DIR__ . '/../../../configurar/stock_ventas.php';
 
 $user = api_auth();
 $userId = (int)$user['id'];
@@ -37,9 +38,9 @@ function api_order_summary(array $o): array
         'total_bs'          => (float)($o['total_price_bs'] ?? 0),
         'total_cop'         => (float)($o['total_price_cop'] ?? 0),
         'delivery_type'     => (string)($o['tipo_entrega'] ?? ''),
-        // El estado 6 es interno del panel; para el cliente es "transportista_asignado".
+        // El estado 6 es legado de un flujo intermedio ya retirado.
         'status'            => ((int)($o['status'] ?? 0) === 6)
-            ? 'transportista_asignado'
+            ? 'enviado'
             : (string)($o['estatus'] ?? 'pendiente'),
         'payment_reference' => (string)($o['numero_operacion_bancaria'] ?? ''),
         'store_id'          => (int)($o['negocio_id'] ?? 0),
@@ -400,6 +401,16 @@ try {
                 $stmtMayor->close();
                 throw new DomainException('out_of_stock:' . (string)($it['nombre'] ?? ''));
             }
+
+            venta_kardex_stock_id(
+                $conexion_store,
+                (int) $bssId,
+                (int) $it['branch'],
+                $idStockMayor,
+                -$descontar,
+                'VENTA',
+                ['referencia_tipo' => 'tienda_orden', 'notas' => 'API pedido (al mayor)']
+            );
             continue;
         }
 
@@ -410,6 +421,16 @@ try {
             $stmtMayor->close();
             throw new DomainException('out_of_stock:' . (string)($it['nombre'] ?? ''));
         }
+
+        venta_kardex_delta(
+            $conexion_store,
+            (int) $bssId,
+            (int) $it['branch'],
+            (int) $it['id'],
+            -(float) $it['qty'],
+            'VENTA',
+            ['referencia_tipo' => 'tienda_orden', 'notas' => 'API pedido']
+        );
     }
     $stmt->close();
     $stmtMayor->close();

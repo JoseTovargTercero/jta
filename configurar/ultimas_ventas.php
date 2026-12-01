@@ -1,7 +1,12 @@
 <?php
 header('Content-Type: application/json');
 require_once 'configuracion.php'; // Asegúrate de incluir la conexión
-require_once 'session.php'; // Asegúrate de incluir la conexión
+require_once 'session.php'; // Asegúrate de incluir la conexión
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'ventas', 'ver');
+
 $user = $_SESSION["id"];
 $sucursal =  $_SESSION['sucursal'];
 

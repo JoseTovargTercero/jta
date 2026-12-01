@@ -11,8 +11,8 @@
 
     // El orden importa: la primera se dibuja detrás.
     var SOURCES = [
-        { texture: 'assets/img/tag_2.png', push: -8 },
-        { texture: 'assets/img/tag_1.png', push: 8 }
+        { texture: 'assets/img/tag_2.webp', push: -8 },
+        { texture: 'assets/img/tag_1.webp', push: 8 }
     ];
 
     function loadImage(src) {
@@ -40,6 +40,7 @@
 
         // El alto se fija antes de cargar las imágenes para que el héroe no
         // cambie de tamaño cuando arranca la física.
+        var ropeGap = parseFloat(stage.getAttribute('data-tag-rope-gap')) || 0;
         var tagH = Math.round(Math.min(w * 0.72, 340));
         stage.style.height = (tagH + 70) + 'px';
 
@@ -74,11 +75,27 @@
 
             var widths = imgs.map(function (img) { return tagH * (img.naturalWidth / img.naturalHeight); });
 
-            // Las etiquetas van pegadas al borde derecho: la dorada (primera)
+            // Por defecto van pegadas al borde derecho: la dorada (primera)
             // asoma apenas fuera del lienzo y la blanca (segunda) la tapa.
-            var goldX = Math.round(w - widths[0] / 2);
-            var whiteX = Math.round(goldX - widths[1] * 0.2);
+            // Con data-tag-center se centra el conjunto y se deja aire para
+            // que el balanceo no choque con el borde del lienzo.
+            var goldW = widths[0];
+            var whiteW = widths[1];
+            var overlap = whiteW * 0.2;
+            var goldX, whiteX;
+
+            if (stage.hasAttribute('data-tag-center')) {
+                var pairWidth = overlap + whiteW / 2 + goldW / 2;
+                var pairLeft = (w - pairWidth) / 2;
+                whiteX = pairLeft + whiteW / 2;
+                goldX = whiteX + overlap;
+            } else {
+                goldX = Math.round(w - goldW / 2);
+                whiteX = Math.round(goldX - overlap);
+            }
+
             var centers = [goldX, whiteX];
+            var anchorTop = -10;
 
             var bodies = [];
 
@@ -86,9 +103,9 @@
                 var tw = Math.round(widths[i]);
                 var th = tagH;
                 var anchorX = centers[i];
-                var anchorY = -10;
+                var anchorY = anchorTop;
                 var cx = anchorX;
-                var cy = anchorY + th / 2;
+                var cy = anchorY + ropeGap + th / 2;
 
                 var body = Bodies.rectangle(cx, cy, tw, th, {
                     // Las dos etiquetas se cruzan sin chocar (grupos distintos).
@@ -112,7 +129,7 @@
                     pointA: { x: anchorX, y: anchorY },
                     bodyB: body,
                     pointB: { x: 0, y: -th / 2 + 10 },
-                    length: 10,
+                    length: 10 + ropeGap,
                     stiffness: 0.9,
                     damping: 0.08,
                     render: { visible: false }
@@ -173,6 +190,26 @@
                     }
                 });
             });
+
+            if (ropeGap > 0) {
+                Matter.Events.on(render, 'afterRender', function () {
+                    var ctx = render.context;
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(139, 122, 103, .9)';
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = 'round';
+                    bodies.forEach(function (b, i) {
+                        var half = tagH / 2;
+                        var topX = b.position.x + Math.sin(b.angle) * half;
+                        var topY = b.position.y - Math.cos(b.angle) * half;
+                        ctx.beginPath();
+                        ctx.moveTo(centers[i], anchorTop);
+                        ctx.lineTo(topX, topY);
+                        ctx.stroke();
+                    });
+                    ctx.restore();
+                });
+            }
 
             Render.run(render);
             var runner = Runner.create();

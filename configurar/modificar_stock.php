@@ -1,7 +1,13 @@
 <?php
 require_once('configuracion.php');
-require_once('session.php');
+require_once('session.php');
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'stock', 'editar');
+
 require_once('_validador_campos.php');
+require_once(__DIR__ . '/stock_kardex.php');
 
 header('Content-Type: application/json');
 
@@ -40,13 +46,34 @@ if ($result->num_rows === 0) {
     exit;
 }
 
-// Actualizar el stock
-$stmt = $conexion->prepare("UPDATE stock SET stock=? WHERE id_producto=? AND id_sucursal=? AND bss_id=?");
-$stmt->bind_param("diii", $cantidad_stock, $id, $sucursal, $bss_id);
-$stmt->execute();
+$filaStock = $result->fetch_assoc();
 $stmt->close();
 
+// El ajuste se registra en el kardex y actualiza el stock en una transacción.
+$anterior = (float) ($filaStock['stock'] ?? 0);
+try {
+    $movimiento = kardex_mover_producto(
+        $conexion,
+        (int) $bss_id,
+        (int) $sucursal,
+        (int) $id,
+        $cantidad_stock - $anterior,
+        'AJUSTE',
+        [
+            'usuario_id' => (int) ($_SESSION['id'] ?? 0),
+            'referencia_tipo' => 'ajuste_manual',
+            'notas' => 'Ajuste manual de stock',
+        ]
+    );
+} catch (Throwable $e) {
+    $response['message'] = $e->getMessage();
+    echo json_encode($response);
+    exit;
+}
 
 $response['success'] = true;
 $response['message'] = 'Producto actualizado y registrado exitosamente.';
+$response['anterior'] = $movimiento['anterior'];
+$response['nuevo'] = $movimiento['nuevo'];
+$response['movimiento_id'] = $movimiento['movimiento_id'];
 echo json_encode($response);

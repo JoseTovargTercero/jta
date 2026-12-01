@@ -5,7 +5,7 @@ ob_start();
 <nav id="navbar">
   <ul class="navbar-items flexbox-col">
     <li class="navbar-logo d-flex justify-content-between" style="padding-left: 12px;">
-      <a class="navbar-item-inner brand-lockup" aria-label="JTA">
+      <a href="inicio.php" class="navbar-item-inner brand-lockup" aria-label="JTA — Inicio">
         <img class="brand-mark" src='../../iseller_store/assets/img/brand/jta-isotipo.png' alt="JTA">
         <span class="brand-wordmark" aria-hidden="true"><span style="--i:0">J</span><span style="--i:1">T</span><span style="--i:2">A</span></span>
       </a>
@@ -14,6 +14,7 @@ ob_start();
 
     <?php
     require_once '../../configurar/configuracion.php';
+    require_once '../../configurar/auth.php';
 
     // Consultar estado de tienda virtual y órdenes pendientes
     $bss_id = $_SESSION['bss_id'] ?? 0;
@@ -50,7 +51,7 @@ ob_start();
 
     $menu_list = [];
 
-    $stmt = mysqli_prepare($conexion, "SELECT * FROM `menu`");
+    $stmt = mysqli_prepare($conexion, "SELECT * FROM `menu` WHERE `visible` = 1");
     $stmt->execute();
     $result = $stmt->get_result();
 
@@ -72,7 +73,23 @@ ob_start();
           continue;
         }
 
-        $listar = ($_SESSION["nivel"] == 1 || isset($_SESSION['permisos'][$row['id']]) || ($row['dir'] === 'tienda_planes_entrega.php' && in_array('tienda_pedidos.php', $_SESSION['permisos'] ?? [], true)));
+        // Visibilidad: nivel 1 ve todo; los demás se rigen por su rol (nuevo)
+        // y, si no tienen rol, por los permisos legacy de la sesión.
+        $esAdminMenu = ((int) ($_SESSION['nivel'] ?? 0) === 1);
+        $puedeVerItem = $esAdminMenu;
+        if (!$puedeVerItem && !empty($_SESSION['id']) && !empty($_SESSION['bss_id'])) {
+            $puedeVerItem = auth_menu_permitido(
+                $conexion,
+                (int) $_SESSION['bss_id'],
+                (int) $_SESSION['id'],
+                $row
+            );
+        }
+        if (!$puedeVerItem && $row['dir'] === 'tienda_planes_entrega.php'
+            && in_array('tienda_pedidos.php', $_SESSION['permisos'] ?? [], true)) {
+            $puedeVerItem = true;
+        }
+        $listar = $puedeVerItem;
         if ($listar) {
           $enlaceMenu = $row['dir'] ?? '#';
           $nombreMenu = $row['nombre'] ?? 'Sin nombre';

@@ -1,7 +1,12 @@
 
  <?php
   require_once("configuracion.php");
-  require_once('session.php');
+  require_once('session.php');
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'catalogo', 'ver');
+
   require("_tasas_cambio.php");
   require("_calculadrora_precios.php");
   $calculadora = new CalculadoraPrecios($pesoDolar, $peso_bolivar, $dolarBolivar, $bolivar_peso, $bcv, $data_monedas);

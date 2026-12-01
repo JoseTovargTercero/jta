@@ -6,9 +6,15 @@ include 'la-carta.php';
 $cart = new Cart;
 
 require_once('configuracion.php');
-require_once('session.php');
+require_once('session.php');
+require_once(__DIR__ . '/auth.php');
+$__bssAuth = (int) ($_SESSION['bss_id'] ?? 0);
+$__idAuth = (int) ($_SESSION['id'] ?? 0);
+auth_exigir_endpoint($conexion, $__bssAuth, $__idAuth, 'ventas', 'crear');
+
 require("_tasas_cambio.php");
 require_once("_canal.php");
+require_once(__DIR__ . '/stock_ventas.php');
 
 
 $query = "SELECT * FROM configuracion WHERE bss_id = $bss_id";
@@ -546,6 +552,21 @@ function procesarOrden($conexion, $cart, $tipo = 'contado', $tipoVenta = 1, $pag
                         if (!$updateStmt->execute()) {
                             throw new Exception("Error al descontar stock de producto del combo: " . $updateStmt->error);
                         }
+
+                        venta_kardex_registrar(
+                            $conexion,
+                            (int) $bss_id,
+                            (int) $id_sucursal,
+                            $idHijo,
+                            (float) ($resStockHijo['stock'] ?? 0),
+                            (float) $stockNuevoHijo,
+                            'VENTA',
+                            [
+                                'referencia_tipo' => 'orden',
+                                'referencia_id' => (int) $orderID,
+                                'notas' => 'Venta POS (combo)',
+                            ]
+                        );
                     }
                 }
             }
@@ -570,7 +591,9 @@ function procesarOrden($conexion, $cart, $tipo = 'contado', $tipoVenta = 1, $pag
                     throw new Exception("Error al consultar stock real mayor: " . $stmtStockParaMayor->error);
                 }
                 $result = $stmtStockParaMayor->get_result()->fetch_assoc();
-                $stock = max(0, (float) $result['stock'] - ((float) $item['qty'] * (float) $item['cantidadPaca']));
+                $stockAnteriorMayor = (float) ($result['stock'] ?? 0);
+                $descontadoMayor = (float) $item['qty'] * (float) $item['cantidadPaca'];
+                $stock = max(0, $stockAnteriorMayor - $descontadoMayor);
                 // se debe multiplicar por la cantidad
 
 
@@ -578,6 +601,20 @@ function procesarOrden($conexion, $cart, $tipo = 'contado', $tipoVenta = 1, $pag
                 if (!$updateStmtMayor->execute()) {
                     throw new Exception("Error al actualizar stock de mayor: " . $updateStmtMayor->error);
                 }
+
+                venta_kardex_stock_id(
+                    $conexion,
+                    (int) $bss_id,
+                    (int) $id_sucursal,
+                    (int) $id_stock,
+                    -$descontadoMayor,
+                    'VENTA',
+                    [
+                        'referencia_tipo' => 'orden',
+                        'referencia_id' => (int) $orderID,
+                        'notas' => 'Venta POS (al mayor)',
+                    ]
+                );
             } else {
 
                 // Actualizar stock
@@ -586,13 +623,29 @@ function procesarOrden($conexion, $cart, $tipo = 'contado', $tipoVenta = 1, $pag
                     throw new Exception("Error al consultar stock detal: " . $stmtStock->error);
                 }
                 $result = $stmtStock->get_result()->fetch_assoc();
-                $stock = max(0, (float) $result['stock'] - (float) $item['qty']);
+                $stockAnteriorDetal = (float) ($result['stock'] ?? 0);
+                $stock = max(0, $stockAnteriorDetal - (float) $item['qty']);
 
 
                 $updateStmt->bind_param("siii", $stock, $item['id'], $id_sucursal, $bss_id);
                 if (!$updateStmt->execute()) {
                     throw new Exception("Error al actualizar stock detal: " . $updateStmt->error);
                 }
+
+                venta_kardex_registrar(
+                    $conexion,
+                    (int) $bss_id,
+                    (int) $id_sucursal,
+                    (int) $item['id'],
+                    $stockAnteriorDetal,
+                    (float) $stock,
+                    'VENTA',
+                    [
+                        'referencia_tipo' => 'orden',
+                        'referencia_id' => (int) $orderID,
+                        'notas' => 'Venta POS',
+                    ]
+                );
             }
         }
 

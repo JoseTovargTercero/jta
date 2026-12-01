@@ -4,6 +4,8 @@
  * con el stock actual de una sucursal.
  */
 
+require_once __DIR__ . '/../../configurar/stock_ventas.php';
+
 if (!function_exists('combo_items')) {
     function combo_items($conexion, int $comboId, int $bssId): array
     {
@@ -111,6 +113,13 @@ if (!function_exists('producto_stock_descontar')) {
         $stmt->execute();
         $ok = $stmt->affected_rows === 1;
         $stmt->close();
+
+        if ($ok) {
+            venta_kardex_stock_id($conexion, $bssId, $sucursalId, $rowId, -$descontar, 'VENTA', [
+                'referencia_tipo' => 'stock',
+            ]);
+        }
+
         return $ok;
     }
 }
@@ -136,6 +145,13 @@ if (!function_exists('producto_stock_devolver')) {
         $stmt->execute();
         $ok = $stmt->affected_rows === 1;
         $stmt->close();
+
+        if ($ok) {
+            venta_kardex_stock_id($conexion, $bssId, $sucursalId, $rowId, $devolver, 'DEVOLUCION', [
+                'referencia_tipo' => 'stock',
+            ]);
+        }
+
         return $ok;
     }
 }

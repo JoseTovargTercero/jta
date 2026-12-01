@@ -1,5 +1,6 @@
 <?php
 require_once('../configurar/configuracion.php');
+require_once('../configurar/auth.php');
 header('Content-Type: application/json');
 
 // Validación básica
@@ -18,7 +19,7 @@ if (empty($doc) || empty($contrasena)) {
 }
 
 // Consulta segura
-$stmt = mysqli_prepare($conexion, "SELECT id, status, nombre, bss_id, nivel, contrasena, id_sucursal, darkMode FROM usuarios WHERE usuario = ?");
+$stmt = mysqli_prepare($conexion, "SELECT id, status, nombre, bss_id, nivel, contrasena, id_sucursal, darkMode, rol_id, debe_cambiar_clave FROM usuarios WHERE usuario = ?");
 $stmt->bind_param("s", $doc);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -60,6 +61,8 @@ if ($result->num_rows === 1) {
         $_SESSION['id'] = $usuario['id'];
         $_SESSION['nombre'] = $usuario['nombre'];
         $_SESSION['nivel'] = $usuario['nivel'];
+        $_SESSION['rol_id'] = $usuario['rol_id'] !== null ? (int) $usuario['rol_id'] : null;
+        $_SESSION['debe_cambiar_clave'] = (int) ($usuario['debe_cambiar_clave'] ?? 0);
         if ($usuario['nivel'] == 2) {
             $_SESSION['sucursal'] = $usuario['id_sucursal'];
         } else {
@@ -109,19 +112,32 @@ if ($result->num_rows === 1) {
             $stmt_2->close();
             $_SESSION['permisos'] = $permisos;
 
-            // Determinar página de inicio según los permisos del usuario
-            if (!in_array('ventas.php', $permisos)) {
-                $primerPermiso = reset($permisos);
-                if ($primerPermiso) {
-                    $redirect = 'publico/production/' . $primerPermiso;
-                }
-            }
+            // Todos aterrizan en la portada; el dashboard filtra lo que puede ver.
+            $redirect = 'publico/production/inicio.php';
         }
 
         // Registrar el login exitoso
         registrarIntentoLogin($conexion, $doc, 1, $usuario['nivel'], 'Login exitoso');
+
+        // Marcar el último acceso y limpiar la caché de permisos de la petición.
+        $stmtAcceso = $conexion->prepare("UPDATE usuarios SET ultimo_acceso = NOW() WHERE id = ?");
+        if ($stmtAcceso) {
+            $idAcceso = (int) $usuario['id'];
+            $stmtAcceso->bind_param('i', $idAcceso);
+            $stmtAcceso->execute();
+            $stmtAcceso->close();
+        }
+        if (function_exists('auth_limpiar_cache')) {
+            auth_limpiar_cache();
+        }
+
         // Redireccionar según nivel y permisos
-        echo json_encode(['status' => true, 'msg' => 'ok', 'redirect' => $redirect ?? 'publico/production/ventas.php']);
+        echo json_encode([
+            'status' => true,
+            'msg' => 'ok',
+            'redirect' => $redirect ?? 'publico/production/inicio.php',
+            'debe_cambiar_clave' => (int) ($usuario['debe_cambiar_clave'] ?? 0),
+        ]);
         exit();
     } else {
         // Contraseña incorrecta
